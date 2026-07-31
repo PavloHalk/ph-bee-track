@@ -145,7 +145,12 @@ export default class TplStatWeekCalendar extends Tpl {
 
             const from = Math.max(start, weekStart);
             const to = Math.min(stop, weekEnd);
-            if (from >= to) continue;
+            if (from > to) continue;
+
+            // A just-started track has stopped_at == started_at. It still has to appear
+            // (as a minimum-height block) the moment Start is pressed, so a zero-length
+            // track is drawn on the single day that contains that instant.
+            const isPoint = from === to;
 
             for (let i = 0; i < 7; i++) {
                 const dayStart = weekDates[i].getTime();
@@ -156,7 +161,7 @@ export default class TplStatWeekCalendar extends Tpl {
 
                 const segFrom = Math.max(from, dayStart);
                 const segTo = Math.min(to, dayEnd);
-                if (segFrom >= segTo) continue;
+                if (isPoint ? (from < dayStart || from >= dayEnd) : segFrom >= segTo) continue;
 
                 const fromMin = (segFrom - dayStart) / 60000;
                 const toMin = (segTo - dayStart) / 60000;

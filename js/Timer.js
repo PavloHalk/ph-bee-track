@@ -13,6 +13,7 @@ export default class Timer {
     #elapsedTotalOnLastStart = 0;
     #taskNotified = false;
     #track = null;
+    #trackSaving = null;
 
     setTask(task) {
         if (!(task instanceof Task)) throw new TypeError('Timer requires an instance of Task.');
@@ -38,7 +39,8 @@ export default class Timer {
         this.#track.userId = this.#task.userId;
         this.#track.taskId = this.#task.id;
         this.#track.startedAt = toSqlDateTime();
-        this.#track.stoppedAt = toSqlDateTime();
+        this.#track.stoppedAt = this.#track.startedAt;
+        this.#trackSaving = null;
 
         // Paint the header from the current task and flip every view to the running state.
         this.#renderHeader();
@@ -47,6 +49,12 @@ export default class Timer {
             t('timer.started.title'),
             t('timer.started.message', { name: this.#task.taskName })
         );
+
+        // The track row is inserted right away (not on the first 5-second tick), so an
+        // open stats page can show the running task the moment Start is pressed.
+        this.#saveTrack().then(() => {
+            document.dispatchEvent(new CustomEvent('timer-started'));
+        });
     }
 
     stop() {
@@ -58,11 +66,9 @@ export default class Timer {
         // Captured locally so a concurrent setTask() reassigning #task/#track does
         // not affect the final writes or the refresh dispatched once they land.
         const task = this.#task;
-        const track = this.#track;
-        track.stoppedAt = toSqlDateTime();
 
         const taskSaved = task.save();
-        const trackSaved = track.save();
+        const trackSaved = this.#saveTrack();
 
         this.#track = null;
 
@@ -128,9 +134,7 @@ export default class Timer {
 
         if (this.#task.timeElapsed % 5 === 0) {
             this.#task.save();
-
-            this.#track.stoppedAt = toSqlDateTime();
-            this.#track.save();
+            this.#saveTrack();
         }
 
         if (this.#task.timeElapsed > this.#task.timeAim && !this.#taskNotified) {
@@ -151,6 +155,22 @@ export default class Timer {
         }
 
         this.#renderClocks();
+    }
+
+    // Persist the current track with a fresh stopped_at. Writes are chained so the
+    // initial INSERT always settles before any UPDATE — otherwise a save fired while
+    // the insert is still in flight would see an empty id and add a second row.
+    // The track is captured locally because stop() clears #track right after calling this.
+    #saveTrack() {
+        const track = this.#track;
+        if (!track) return Promise.resolve();
+
+        this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => {
+            track.stoppedAt = toSqlDateTime();
+            return track.save();
+        });
+
+        return this.#trackSaving;
     }
 
     // Build the list of DOM views mirroring the running task: the always-present header

@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.1.1",
+      "date": "2026-07-31",
+      "changes": [
+        "Fixed a bug where a started task appeared in the statistics calendar only after several seconds. The track is now written to the database immediately on Start and the open statistics page refreshes right away."
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-06-26",
       "changes": [

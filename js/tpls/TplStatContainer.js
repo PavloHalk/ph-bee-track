@@ -19,7 +19,7 @@ export default class TplStatContainer extends Tpl {
     #detailRow = null;
     #weekCalendar = null;
     #taskReport = null;
-    #onTimerStopped = null;
+    #onTimerChanged = null;
 
     static get htmlPath() {
         return 'stat-container';
@@ -78,17 +78,19 @@ export default class TplStatContainer extends Tpl {
             if (this.#timer?.isRunning()) this.#refreshActiveTab();
         }, TplStatContainer.AUTO_REFRESH_MS);
 
-        // Stopping a timer finalizes the data, so refresh the open page right away
-        // instead of waiting for the next auto-refresh tick. Self-removing once
-        // this container is gone.
-        this.#onTimerStopped = () => {
+        // Starting a timer creates the track row and stopping it finalizes the data —
+        // in both cases refresh the open page right away instead of waiting for the
+        // next auto-refresh tick. Self-removing once this container is gone.
+        this.#onTimerChanged = () => {
             if (!this.getElement().isConnected) {
-                document.removeEventListener('timer-stopped', this.#onTimerStopped);
+                document.removeEventListener('timer-started', this.#onTimerChanged);
+                document.removeEventListener('timer-stopped', this.#onTimerChanged);
                 return;
             }
             this.#refreshActiveTab();
         };
-        document.addEventListener('timer-stopped', this.#onTimerStopped);
+        document.addEventListener('timer-started', this.#onTimerChanged);
+        document.addEventListener('timer-stopped', this.#onTimerChanged);
     }
 
     #setActiveTab(suffix) {
