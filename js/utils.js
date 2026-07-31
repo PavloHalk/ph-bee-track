@@ -269,6 +269,79 @@ export function notifyCritical(title, message) {
     notify(title, message, 'critical');
 }
 
+// Modal windows currently on screen, the innermost one last: the keyboard shortcuts
+// below always act on the topmost window (e.g. the changelog opened over "About BeeTrack").
+const openModals = [];
+
+// Elements that consume Enter on their own, so the window must not steal it from them.
+const INTERACTIVE_SELECTOR = 'a[href], button, input, select, textarea, [contenteditable="true"]';
+
+// Centralized keyboard control for every modal window: Enter presses the confirming
+// button (Yes / OK), Escape the dismissing one (No / Cancel / Close). Windows mark
+// those buttons with data-modal-btn="confirm" / "cancel" — nothing else is needed
+// for a new window to get this behavior.
+document.addEventListener('keydown', (event) => {
+    // event.key is 'Enter' for both the main and the numeric-keypad Enter key.
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
+    if (!openModals.length) return;
+
+    const form = openModals[openModals.length - 1];
+
+    // Enter belongs to whatever interactive element holds the focus (a link, a field,
+    // another button); the confirm button only claims it when nothing else would.
+    if (event.key === 'Enter' && event.target?.closest?.(INTERACTIVE_SELECTOR)) return;
+
+    const action = event.key === 'Enter' ? 'confirm' : 'cancel';
+    // ~= so a single button can serve both roles (data-modal-btn="confirm cancel"),
+    // as in windows whose only button is "OK".
+    const btn = form.querySelector(`[data-modal-btn~="${action}"]`);
+    if (!btn) return;
+
+    event.preventDefault();
+    btn.click();
+});
+
+// Builds the shell shared by every modal window: a dimming overlay plus the centered
+// white form, both inside one detached container. Registers the window for the
+// centralized Enter/Escape handling; close() unregisters it and drops it from the DOM.
+// baseZIndex — the overlay's layer; the form sits one above it.
+function createModal(formClass = '', baseZIndex = 10000) {
+    const container = document.createElement('div');
+
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0';
+    overlay.style.bottom = '0';
+    overlay.style.left = '0';
+    overlay.style.right = '0';
+    overlay.style.backgroundColor = 'black';
+    overlay.style.opacity = '0.2';
+    overlay.style.zIndex = String(baseZIndex);
+
+    const form = document.createElement('div');
+    form.className = ('position-fixed top-50 start-50 translate-middle p-4 ' + formClass).trim();
+    form.style.zIndex = String(baseZIndex + 1);
+    form.style.backgroundColor = 'white';
+    form.style.border = '1px solid black';
+    form.style.borderRadius = '10px';
+    form.style.boxShadow = '0 0 30px black';
+
+    container.append(overlay);
+    container.append(form);
+    openModals.push(form);
+
+    const close = () => {
+        const index = openModals.indexOf(form);
+        if (index !== -1) openModals.splice(index, 1);
+        container.remove();
+    };
+
+    // Puts the ready window on screen; called once the caller has filled the form in.
+    const show = () => document.body.append(container);
+
+    return { form, close, show };
+}
+
 // Version and date come from version-app.json (via version.js) — the single source of truth.
 export const APP_AUTHOR = 'Галковський Павло Дмитрович';
 export const APP_AUTHOR_EMAIL = 'pavelhalkovsky@gmail.com';
@@ -279,25 +352,7 @@ export const APP_LICENSE_URL = 'https://polyformproject.org/licenses/noncommerci
 // "About BeeTrack" modal window: logo, author, version with date, a GitHub link
 // inviting people to join the development, and a single "OK" button.
 export function showAbout() {
-    const aboutContainer = document.createElement('div');
-
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.bottom = '0';
-    overlay.style.left = '0';
-    overlay.style.right = '0';
-    overlay.style.backgroundColor = 'black';
-    overlay.style.opacity = '0.2';
-    overlay.style.zIndex = '10000';
-
-    const form = document.createElement('div');
-    form.className = 'position-fixed top-50 start-50 translate-middle p-4 text-center about-modal';
-    form.style.zIndex = '10001';
-    form.style.backgroundColor = 'white';
-    form.style.border = '1px solid black';
-    form.style.borderRadius = '10px';
-    form.style.boxShadow = '0 0 30px black';
+    const { form, close, show } = createModal('text-center about-modal');
     form.style.maxWidth = '420px';
 
     form.innerHTML = `
@@ -316,41 +371,20 @@ export function showAbout() {
         </p>
         <p class="m-0">
             <span class="btn btn-outline-primary btn-changelog me-2">${t('changelog.title')}</span>
-            <span class="btn btn-primary btn-ok">${t('common.ok')}</span></p>`;
+            <span class="btn btn-primary btn-ok" data-modal-btn="confirm cancel">${t('common.ok')}</span></p>`;
 
-    const close = () => aboutContainer.remove();
     form.querySelector('.btn-ok').addEventListener('click', close);
     form.querySelector('.btn-changelog').addEventListener('click', showChangelog);
 
-    aboutContainer.append(overlay);
-    aboutContainer.append(form);
-
-    document.body.append(aboutContainer);
+    show();
 }
 
 // "Changelog" modal window: lists every release from version-app.json, newest first.
 // Each release shows its version and date, then a list of changes; the body scrolls
 // when the content is taller than the window.
 export function showChangelog() {
-    const changelogContainer = document.createElement('div');
-
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.bottom = '0';
-    overlay.style.left = '0';
-    overlay.style.right = '0';
-    overlay.style.backgroundColor = 'black';
-    overlay.style.opacity = '0.2';
-    overlay.style.zIndex = '10002';
-
-    const form = document.createElement('div');
-    form.className = 'position-fixed top-50 start-50 translate-middle p-4 changelog-modal';
-    form.style.zIndex = '10003';
-    form.style.backgroundColor = 'white';
-    form.style.border = '1px solid black';
-    form.style.borderRadius = '10px';
-    form.style.boxShadow = '0 0 30px black';
+    // Opens on top of "About BeeTrack", hence the higher layer.
+    const { form, close, show } = createModal('changelog-modal', 10002);
 
     const releasesHtml = releaseHistory.map((release) => `
         <div class="changelog-release">
@@ -362,50 +396,27 @@ export function showChangelog() {
     form.innerHTML = `
         <p class="h3 mb-3 text-center">${t('changelog.title')}</p>
         <div class="changelog-body">${releasesHtml}</div>
-        <p class="m-0 text-center"><span class="btn btn-primary btn-ok">${t('common.ok')}</span></p>`;
+        <p class="m-0 text-center">
+            <span class="btn btn-primary btn-ok" data-modal-btn="confirm cancel">${t('common.ok')}</span></p>`;
 
-    const close = () => changelogContainer.remove();
     form.querySelector('.btn-ok').addEventListener('click', close);
 
-    changelogContainer.append(overlay);
-    changelogContainer.append(form);
-
-    document.body.append(changelogContainer);
+    show();
 }
 
 export function showConfirm(title, text, okCallback, cancelCallback) {
     if (!okCallback) okCallback = () => {}
     if (!cancelCallback) cancelCallback = () => {}
-    
-    const confirmContainer = document.createElement('div');
-    
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.bottom = '0';
-    overlay.style.left = '0';
-    overlay.style.right = '0';
-    overlay.style.backgroundColor = 'black';
-    overlay.style.opacity = '0.2';
-    overlay.style.zIndex = '10000';
-    
-    const form = document.createElement('div');
-    form.className = 'position-fixed top-50 start-50 translate-middle p-4';
-    form.style.zIndex = '10001';
-    form.style.backgroundColor = 'white';
-    form.style.border = '1px solid black';
-    form.style.borderRadius = '10px';
-    form.style.boxShadow = '0 0 30px black';
-    form.innerHTML = `<p class="h3">${title}</p><p>${text}</p><p><span class="btn btn-primary btn-confirm me-2">${t('common.yes')}</span><span class="btn btn-outline-primary btn-cancel">${t('common.cancel')}</span></p>`;
+
+    const { form, close, show } = createModal();
+
+    form.innerHTML = `<p class="h3">${title}</p><p>${text}</p><p><span class="btn btn-primary btn-confirm me-2" data-modal-btn="confirm">${t('common.yes')}</span><span class="btn btn-outline-primary btn-cancel" data-modal-btn="cancel">${t('common.cancel')}</span></p>`;
 
     form.querySelector('.btn-confirm').addEventListener('click', okCallback);
-    form.querySelector('.btn-confirm').addEventListener('click', () => confirmContainer.remove());
+    form.querySelector('.btn-confirm').addEventListener('click', close);
 
     form.querySelector('.btn-cancel').addEventListener('click', cancelCallback);
-    form.querySelector('.btn-cancel').addEventListener('click', () => confirmContainer.remove());
-    
-    confirmContainer.append(overlay);
-    confirmContainer.append(form);
-    
-    document.body.append(confirmContainer);
+    form.querySelector('.btn-cancel').addEventListener('click', close);
+
+    show();
 }

@@ -4,7 +4,8 @@
       "version": "1.1.1",
       "date": "2026-07-31",
       "changes": [
-        "Fixed a bug where a started task appeared in the statistics calendar only after several seconds. The track is now written to the database immediately on Start and the open statistics page refreshes right away."
+        "Fixed a bug where a started task appeared in the statistics calendar only after several seconds. The track is now written to the database immediately on Start and the open statistics page refreshes right away.",
+        "Popup windows can now be controlled from the keyboard: Enter presses the confirming button (Yes / OK), Escape the dismissing one (No / Cancel / Close)."
       ]
     },
     {
