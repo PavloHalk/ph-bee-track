@@ -9,3 +9,4 @@
 *.json
 !version-app.json
 version.txt
+/tests
