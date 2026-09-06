@@ -385,8 +385,8 @@ function createModal(formClass = '', baseZIndex = 10000) {
     const form = document.createElement('div');
     form.className = ('position-fixed top-50 start-50 translate-middle p-4 ' + formClass).trim();
     form.style.zIndex = String(baseZIndex + 1);
-    form.style.backgroundColor = 'white';
-    form.style.border = '1px solid black';
+    form.style.backgroundColor = 'var(--app-modal-bg)';
+    form.style.border = '1px solid var(--app-modal-border)';
     form.style.borderRadius = '10px';
     form.style.boxShadow = '0 0 30px black';
 

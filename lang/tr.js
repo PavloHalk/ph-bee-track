@@ -4,6 +4,8 @@ export default {
         tasks: 'Görevler',
         noProfile: 'Profil yok',
         about: 'BeeTrack Hakkında',
+        themeDark: 'Koyu temaya geç',
+        themeLight: 'Açık temaya geç',
     },
     footer: {
         language: 'Arayüz dili',

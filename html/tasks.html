@@ -121,6 +121,9 @@
     .tpl-tasks .task:not(.new-task) {
         display: flex;
         flex-direction: column;
+        /* The cards are colored, so they look the same in every theme — which means
+           their text must not follow the theme's body color either. */
+        color: var(--app-card-text);
     }
     .tpl-tasks .task-title {
         display: -webkit-box;
@@ -189,7 +192,7 @@
     .tpl-tasks .color-sample {
         width: 20px;
         height: 20px;
-        border: 2px solid black;
+        border: 2px solid var(--app-outline);
         border-radius: 3px;
         cursor: pointer;
     }

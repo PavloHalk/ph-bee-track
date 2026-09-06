@@ -4,6 +4,7 @@ import { translateDom } from '../i18n.js';
 export default class Tpl {
     #el = null;
     #langListener = null;
+    #themeListener = null;
 
     constructor() {
         if (new.target === Tpl) throw new Error("Creating instances of Tpl class is restricted. Create children instead.");
@@ -20,6 +21,16 @@ export default class Tpl {
             this.onLanguageChanged();
         };
         document.addEventListener('language-changed', this.#langListener);
+
+        this.#themeListener = () => {
+            if (!this.#el) {
+                document.removeEventListener('theme-changed', this.#themeListener);
+                return;
+            }
+            if (!this.#el.isConnected) return;
+            this.onThemeChanged();
+        };
+        document.addEventListener('theme-changed', this.#themeListener);
     }
 
     static async create() {
@@ -50,6 +61,10 @@ export default class Tpl {
     // for content the template renders itself in JS (month names, legends, etc.).
     onLanguageChanged() {}
 
+    // Colors written into a stylesheet follow the theme on their own. This hook is for
+    // the ones a template computes in JS and writes as inline styles.
+    onThemeChanged() {}
+
     show() {
         this.#el.hidden = false;
     }
@@ -60,6 +75,7 @@ export default class Tpl {
 
     delete() {
         document.removeEventListener('language-changed', this.#langListener);
+        document.removeEventListener('theme-changed', this.#themeListener);
         this.#el.remove();
         this.#el = null;
     }

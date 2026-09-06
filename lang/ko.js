@@ -4,6 +4,8 @@ export default {
         tasks: '작업',
         noProfile: '프로필 없음',
         about: 'BeeTrack 정보',
+        themeDark: '다크 테마로 전환',
+        themeLight: '라이트 테마로 전환',
     },
     footer: {
         language: '인터페이스 언어',

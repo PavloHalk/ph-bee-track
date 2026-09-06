@@ -4,6 +4,8 @@ export default {
         tasks: 'Úkoly',
         noProfile: 'Žádný profil',
         about: 'O BeeTrack',
+        themeDark: 'Přepnout na tmavý motiv',
+        themeLight: 'Přepnout na světlý motiv',
     },
     footer: {
         language: 'Jazyk rozhraní',

@@ -11,7 +11,7 @@
 </head>
 
 <body class="d-flex flex-column vh-100">
-<header class="bg-light text-dark-emphasis py-2 shadow flex-shrink-0">
+<header class="bg-body-tertiary text-body-emphasis py-2 shadow flex-shrink-0">
     <div class="row m-0">
         <div class="col col-9 d-flex align-items-center">
             <h1 class="m-0 flex-shrink-0"><img class="logo" src="./img/logo.png" alt="BeeTrack logo" /> BeeTrack</h1>
@@ -35,21 +35,37 @@
         </div>
     </div>
     <div class="row m-0">
-        <div class="col col-12">
+        <div class="col col-12 d-flex align-items-center gap-1">
             <span class="btn btn-outline-primary btn-xs btn-stat d-none" data-i18n="header.stats">Статистика</span>
             <span class="btn btn-outline-primary btn-xs btn-tasks d-none" data-i18n="header.tasks">Задачі</span>
             <span class="btn btn-outline-primary btn-xs btn-about" data-i18n="header.about">Про BeeTrack</span>
+            <span class="btn-theme ms-auto" role="button">
+                <span class="theme-to-dark" title="Увімкнути темну тему" data-i18n-title="header.themeDark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11.5 3.02A9 9 0 1 0 20.98 12.5 7.6 7.6 0 0 1 11.5 3.02z" />
+                    </svg>
+                </span>
+                <span class="theme-to-light" title="Увімкнути світлу тему" data-i18n-title="header.themeLight">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4.2" />
+                        <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22" />
+                        <path d="M5.78 5.78l1.69 1.69M16.53 16.53l1.69 1.69M18.22 5.78l-1.69 1.69M7.47 16.53l-1.69 1.69" />
+                    </svg>
+                </span>
+            </span>
         </div>
     </div>
 </header>
 <main id="app" class="flex-grow-1 pt-3 overflow-auto"></main>
-<footer class="bg-light flex-shrink-0">
+<footer class="bg-body-tertiary flex-shrink-0">
     <div class="row m-0 align-items-center">
         <div class="col col-4 text-start">
             <select class="form-select form-select-sm d-inline-block w-auto lang-select" name="lang" data-i18n-title="footer.language"></select>
         </div>
         <div class="col col-4 text-center">
-            <p class="text-black-50 m-0"><small><small>Version <span class="app-version"></span></small></small></p>
+            <p class="text-body-secondary m-0"><small><small>Version <span class="app-version"></span></small></small></p>
         </div>
         <div class="col col-4 text-end github">
             <a href="https://github.com/PavloHalk/ph-bee-track" target="_blank" title="BeeTrack on GitHub">

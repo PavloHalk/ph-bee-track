@@ -4,6 +4,8 @@ export default {
         tasks: '任务',
         noProfile: '无个人资料',
         about: '关于 BeeTrack',
+        themeDark: '切换到深色主题',
+        themeLight: '切换到浅色主题',
     },
     footer: {
         language: '界面语言',

@@ -2,6 +2,7 @@ import Tpl from './Tpl.js';
 import Track from '../models/Track.js';
 import { t } from '../i18n.js';
 import { secondsToClock, secondsPerDayOfYear } from '../utils.js';
+import { isDarkTheme } from '../theme.js';
 
 export default class TplStatHeatMap extends Tpl {
     static STEP = 17;
@@ -59,6 +60,12 @@ export default class TplStatHeatMap extends Tpl {
     }
 
     onLanguageChanged() {
+        this.#render();
+    }
+
+    // The cell colors are computed per day and written as inline styles, so the map
+    // has to be repainted when the theme flips.
+    onThemeChanged() {
         this.#render();
     }
 
@@ -154,11 +161,14 @@ export default class TplStatHeatMap extends Tpl {
         const ratio = max > 0 ? Math.min(seconds / max, 1) : 0;
         const t = Math.pow(ratio, 0.65); // 0..1
 
-        // From very-very-pale blue to very-very-dark blue.
-        const r = Math.round(232 - t * (232 - 8));
-        const g = Math.round(245 - t * (245 - 27));
-        const b = Math.round(255 - t * (255 - 92));
-        return `rgb(${r},${g},${b})`;
+        // The scale always runs from "barely above the empty cell" to "loudest": pale
+        // blue darkening on the light theme, dark blue brightening on the dark one.
+        const [from, to] = isDarkTheme()
+            ? [[38, 52, 74], [110, 168, 254]]
+            : [[232, 245, 255], [8, 27, 92]];
+
+        const channel = (i) => Math.round(from[i] - t * (from[i] - to[i]));
+        return `rgb(${channel(0)},${channel(1)},${channel(2)})`;
     }
 
 }

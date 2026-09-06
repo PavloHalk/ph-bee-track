@@ -1,3 +1,56 @@
+/* The app's own themed surfaces. Bootstrap's own --bs-* variables already flip with
+   data-bs-theme (set alongside data-theme by js/theme.js), so only what the app paints
+   itself is listed here. Values without a dark counterpart stay the same in both
+   themes on purpose — the task cards are colored and must look identical either way. */
+:root {
+    --app-table-stripe: #f9f9f9;
+    --app-table-hover: #f0f0f0;
+    --app-table-rule: black;
+    --app-panel-shadow: 0 0 10px grey;
+    --app-modal-bg: white;
+    --app-modal-border: black;
+    --app-outline: black;
+    --app-swatch-border: rgba(0, 0, 0, 0.3);
+    --app-error: red;
+    --app-warning-text: #a06000;
+    --app-chart-neutral: black;
+    --app-chart-muted: #dde0e3;
+    /* Task cards keep the light palette's text color whatever the theme is. */
+    --app-card-text: #212529;
+}
+
+[data-theme="default_dark"] {
+    --app-table-stripe: #2b3035;
+    --app-table-hover: #343a40;
+    --app-table-rule: #6c757d;
+    --app-panel-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    --app-modal-bg: #2b3035;
+    --app-modal-border: #6c757d;
+    --app-outline: #adb5bd;
+    --app-swatch-border: rgba(255, 255, 255, 0.4);
+    --app-error: #ff8f8f;
+    --app-warning-text: #ffc107;
+    --app-chart-neutral: #adb5bd;
+    --app-chart-muted: #495057;
+}
+
+/* Bootstrap does not re-theme button variants, so the outline buttons the app uses
+   outside the task cards get a lighter blue that reads on the dark background. */
+[data-theme="default_dark"] .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+    --bs-btn-border-color: var(--bs-primary-text-emphasis);
+    --bs-btn-hover-bg: var(--bs-primary-text-emphasis);
+    --bs-btn-hover-border-color: var(--bs-primary-text-emphasis);
+    --bs-btn-hover-color: #000;
+}
+
+/* Dark, single-color artwork would disappear on the dark background. */
+[data-theme="default_dark"] footer .github img,
+[data-theme="default_dark"] .about-modal .about-github img,
+[data-theme="default_dark"] .tpl-tasks .task.new-task img {
+    filter: invert(1);
+}
+
 .w-600 {
     width: 600px;
 }
@@ -59,7 +112,7 @@ header .header-timer-color {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    border: 1px solid rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--app-swatch-border);
     border-radius: 3px;
 }
 header .header-timer-name {
@@ -104,6 +157,33 @@ header .header-timer .btn-stop-alarm img {
     width: 28px;
 }
 
+/* Theme switch: the moon offers the dark theme, the sun the light one, so exactly
+   one of them is on screen at a time. */
+header .btn-theme {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+    opacity: 0.75;
+}
+header .btn-theme:hover {
+    opacity: 1;
+}
+header .btn-theme svg {
+    width: 19px;
+    height: 19px;
+}
+header .btn-theme .theme-to-light {
+    display: none;
+}
+[data-theme="default_dark"] header .btn-theme .theme-to-dark {
+    display: none;
+}
+[data-theme="default_dark"] header .btn-theme .theme-to-light {
+    display: inline-flex;
+}
+
 header .profile {
     cursor: pointer;
 }
@@ -119,7 +199,7 @@ form .invalid {
 }
 form .field-error-msg {
     margin: 0;
-    color: red;
+    color: var(--app-error);
     font-size: 80%;
 }
 form input[type="text"], form select, form textarea {
@@ -153,15 +233,15 @@ table {
     border-radius: 10px;
     border-collapse: separate;
     border-spacing: 0;
-    box-shadow: 0 0 10px grey;
+    box-shadow: var(--app-panel-shadow);
 }
 table th {
     text-align: center;
     vertical-align: bottom;
-    border-bottom: 2px solid black;
+    border-bottom: 2px solid var(--app-table-rule);
 }
 table tfoot td, table.tfoot th {
-    border-top: 2px solid black;
+    border-top: 2px solid var(--app-table-rule);
     font-weight: bold;
 }
 table th, table td {
@@ -172,8 +252,8 @@ table th, table td {
 }
 
 table tbody tr:nth-child(odd) td {
-    background-color: #f9f9f9;
+    background-color: var(--app-table-stripe);
 }
 table tbody tr:hover td {
-    background-color: #f0f0f0;
+    background-color: var(--app-table-hover);
 }

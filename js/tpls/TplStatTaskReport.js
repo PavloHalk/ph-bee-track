@@ -9,9 +9,10 @@ import { renderPie, renderLegend, renderBars } from '../statCharts.js';
 // over the whole tracking period. The selector follows the shared "include archived"
 // filter; opened either from the stats tab or programmatically with a task id.
 export default class TplStatTaskReport extends Tpl {
-    // Neutral fills for the synthetic chart slices (not a real task color).
-    static REMAINING_COLOR = '#dde0e3';
-    static OTHERS_COLOR = '#dde0e3';
+    // Neutral fills for the synthetic chart slices (not a real task color). Themed
+    // custom properties, so they follow the interface theme without a re-render.
+    static REMAINING_COLOR = 'var(--app-chart-muted)';
+    static OTHERS_COLOR = 'var(--app-chart-muted)';
 
     #userId = 0;
     #includeArchived = false;

@@ -4,6 +4,8 @@ export default {
         tasks: 'কাজ',
         noProfile: 'কোনো প্রোফাইল নেই',
         about: 'BeeTrack সম্পর্কে',
+        themeDark: 'ডার্ক থিমে পরিবর্তন করুন',
+        themeLight: 'লাইট থিমে পরিবর্তন করুন',
     },
     footer: {
         language: 'ইন্টারফেসের ভাষা',

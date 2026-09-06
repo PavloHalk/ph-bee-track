@@ -123,7 +123,7 @@ export default class TplStatTaskTotal extends Tpl {
         
         if (rest.length) {
             chartData.push({
-                color: 'black',
+                color: 'var(--app-chart-neutral)',
                 label: t('stats.charts.others'),
                 value: rest.reduce((acc, row) => acc + row.time_elapsed_total, 0),
                 valueText: secondsToClock(rest.reduce((acc, row) => acc + row.time_elapsed_total, 0))
@@ -154,7 +154,7 @@ export default class TplStatTaskTotal extends Tpl {
 
         if (rest.length) {
             chartData.push({
-                color: 'black',
+                color: 'var(--app-chart-neutral)',
                 label: t('stats.charts.others'),
                 value: rest.reduce((acc, row) => acc + row.involvement, 0),
                 valueText: rest.reduce((acc, row) => acc + row.involvement, 0).toFixed(2) + ' %'
@@ -185,7 +185,7 @@ export default class TplStatTaskTotal extends Tpl {
 
         if (rest.length) {
             chartData.push({
-                color: 'black',
+                color: 'var(--app-chart-neutral)',
                 label: t('stats.charts.others'),
                 value: rest.reduce((acc, row) => acc + row.time_aim, 0),
                 valueText: secondsToClock(rest.reduce((acc, row) => acc + row.time_aim, 0))
@@ -216,7 +216,7 @@ export default class TplStatTaskTotal extends Tpl {
 
         if (rest.length) {
             chartData.push({
-                color: 'black',
+                color: 'var(--app-chart-neutral)',
                 label: t('stats.charts.others'),
                 value: rest.reduce((acc, row) => acc + row.time_percent, 0),
                 valueText: rest.reduce((acc, row) => acc + row.time_percent, 0).toFixed(2) + ' %'

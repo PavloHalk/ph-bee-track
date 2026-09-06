@@ -4,6 +4,8 @@ export default {
         tasks: 'Uppgifter',
         noProfile: 'Ingen profil',
         about: 'Om BeeTrack',
+        themeDark: 'Byt till mörkt tema',
+        themeLight: 'Byt till ljust tema',
     },
     footer: {
         language: 'Gränssnittsspråk',

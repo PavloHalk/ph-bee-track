@@ -4,6 +4,8 @@ export default {
         tasks: 'Zadania',
         noProfile: 'Brak profilu',
         about: 'O BeeTrack',
+        themeDark: 'Włącz ciemny motyw',
+        themeLight: 'Włącz jasny motyw',
     },
     footer: {
         language: 'Język interfejsu',

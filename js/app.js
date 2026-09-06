@@ -1,11 +1,13 @@
 import { executeSql, loadConfig } from './pyapi.js';
 import { initI18n, setLanguage, getLanguage, availableLanguages, t } from './i18n.js';
+import { initTheme, toggleTheme } from './theme.js';
 import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, showEditTime} from './tplFunctions.js';
 import User from './models/User.js';
 import Timer from './Timer.js';
 import { showAbout, notifyCritical, openTaskReport } from './utils.js';
 import { APP_VERSION } from './version.js';
 
+await initTheme();
 await initI18n();
 
 // Safety net: surface otherwise-silent failures from async handlers (e.g. a failed
@@ -111,6 +113,9 @@ document.addEventListener('close-time-editor', async () => {
 });
 document.querySelector('header .btn-about').addEventListener('click', () => {
     showAbout();
+});
+document.querySelector('header .btn-theme').addEventListener('click', async () => {
+    await toggleTheme();
 });
 
 // Header timer widget — mirrors the running task and stays usable from any screen.

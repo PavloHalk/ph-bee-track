@@ -4,6 +4,8 @@ export default {
         tasks: 'Tâches',
         noProfile: 'Aucun profil',
         about: 'À propos de BeeTrack',
+        themeDark: 'Passer au thème sombre',
+        themeLight: 'Passer au thème clair',
     },
     footer: {
         language: "Langue de l'interface",
