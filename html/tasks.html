@@ -68,21 +68,37 @@
         <div class="row mx-0">
             <div class="col col-3"><label for="new-task-color" data-i18n="tasks.form.color">Колір</label></div>
             <div class="col col-9">
-                <div class="d-flex flex-wrap justify-content-start">
-                    <div class="color-sample me-2 mb-2 selected color-blue" style="background-color: blue;"></div>
-                    <div class="color-sample me-2 mb-2 color-deepskyblue" style="background-color: deepskyblue"></div>
-                    <div class="color-sample me-2 mb-2 color-aqua" style="background-color: aqua"></div>
-                    <div class="color-sample me-2 mb-2 color-purple" style="background-color: purple"></div>
-                    <div class="color-sample me-2 mb-2 color-mediumpurple" style="background-color: mediumpurple"></div>
-                    <div class="color-sample me-2 mb-2 color-red" style="background-color: red;"></div>
-                    <div class="color-sample me-2 mb-2 color-deeppink" style="background-color: deeppink;"></div>
-                    <div class="color-sample me-2 mb-2 color-yellow" style="background-color: yellow;"></div>
-                    <div class="color-sample me-2 mb-2 color-greenyellow" style="background-color: greenyellow"></div>
-                    <div class="color-sample me-2 mb-2 color-green" style="background-color: green;"></div>
-                    <div class="color-sample me-2 mb-2 color-lightseagreen" style="background-color: lightseagreen"></div>
-                    <div class="color-sample me-2 mb-2 color-mediumaquamarine" style="background-color: mediumaquamarine"></div>
-                    <div class="color-sample me-2 mb-2 color-silver" style="background-color: silver"></div>
-                    <div class="color-sample me-2 mb-2 color-grey" style="background-color: grey"></div>
+                <div class="color-samples">
+                    <div class="color-sample selected color-blue" style="background-color: blue"></div>
+                    <div class="color-sample color-royalblue" style="background-color: royalblue"></div>
+                    <div class="color-sample color-deepskyblue" style="background-color: deepskyblue"></div>
+                    <div class="color-sample color-cadetblue" style="background-color: cadetblue"></div>
+                    <div class="color-sample color-aqua" style="background-color: aqua"></div>
+                    <div class="color-sample color-turquoise" style="background-color: turquoise"></div>
+                    <div class="color-sample color-lightseagreen" style="background-color: lightseagreen"></div>
+                    <div class="color-sample color-mediumaquamarine" style="background-color: mediumaquamarine"></div>
+                    <div class="color-sample color-darkseagreen" style="background-color: darkseagreen"></div>
+                    <div class="color-sample color-greenyellow" style="background-color: greenyellow"></div>
+                    <div class="color-sample color-green" style="background-color: green"></div>
+                    <div class="color-sample color-khaki" style="background-color: khaki"></div>
+                    <div class="color-sample color-yellow" style="background-color: yellow"></div>
+                    <div class="color-sample color-gold" style="background-color: gold"></div>
+                    <div class="color-sample color-orange" style="background-color: orange"></div>
+                    <div class="color-sample color-tan" style="background-color: tan"></div>
+                    <div class="color-sample color-peru" style="background-color: peru"></div>
+                    <div class="color-sample color-coral" style="background-color: coral"></div>
+                    <div class="color-sample color-tomato" style="background-color: tomato"></div>
+                    <div class="color-sample color-red" style="background-color: red"></div>
+                    <div class="color-sample color-crimson" style="background-color: crimson"></div>
+                    <div class="color-sample color-deeppink" style="background-color: deeppink"></div>
+                    <div class="color-sample color-lightpink" style="background-color: lightpink"></div>
+                    <div class="color-sample color-orchid" style="background-color: orchid"></div>
+                    <div class="color-sample color-plum" style="background-color: plum"></div>
+                    <div class="color-sample color-thistle" style="background-color: thistle"></div>
+                    <div class="color-sample color-mediumpurple" style="background-color: mediumpurple"></div>
+                    <div class="color-sample color-purple" style="background-color: purple"></div>
+                    <div class="color-sample color-silver" style="background-color: silver"></div>
+                    <div class="color-sample color-grey" style="background-color: grey"></div>
                 </div>
                 <input id="new-task-color" name="color" type="text" value="blue" disabled />
             </div>
@@ -189,18 +205,26 @@
     .tpl-tasks .clock-percentage {
         font-family: monospace;
     }
+    .tpl-tasks .color-samples {
+        display: grid;
+        grid-template-columns: repeat(15, 24px);
+        gap: 4px;
+        width: max-content;
+        margin-bottom: 10px;
+    }
     .tpl-tasks .color-sample {
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         border: 2px solid var(--app-outline);
         border-radius: 3px;
         cursor: pointer;
     }
     .tpl-tasks .color-sample:hover {
-        box-shadow: 0 0 4px black;
+        box-shadow: 0 0 4px var(--app-outline);
     }
     .tpl-tasks .color-sample.selected {
-        box-shadow: 1px 1px 10px black;
+        outline: 2px solid var(--app-outline);
+        outline-offset: 2px;
     }
     
     .tpl-tasks .btn-task-top {

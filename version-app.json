@@ -6,6 +6,7 @@
       "changes": [
         "Added the ability to edit the time already tracked for a task.",
         "Added a dark theme, switched from the header; the chosen theme is remembered between launches.",
+        "Grew the task color palette from 14 to 30 colors.",
         "Fixed the size of the notification box: a long message no longer overflows it."
       ]
     },
