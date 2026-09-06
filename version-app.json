@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "1.2.0",
+      "date": "2026-09-06",
+      "changes": [
+        "Added editing of the time already tracked for a task: hover a card and click the clock icon next to its timer.",
+        "The editor lists every time record of the task in a table, where each record can be corrected, new ones added and needless ones deleted. Times are entered in your local time zone.",
+        "Time records can no longer overlap: records that overlap or touch each other after an edit are automatically merged into one on save, and the screen warns about it beforehand.",
+        "The time spent on the task is shifted by exactly the same difference as the total time of its records, so the cards and the statistics stay in sync.",
+        "Only a stopped task can be edited; starting its timer while the editor is open closes the editor.",
+        "Notifications now grow in height when a long message does not fit instead of overflowing the box."
+      ]
+    },
+    {
       "version": "1.1.1",
       "date": "2026-07-31",
       "changes": [

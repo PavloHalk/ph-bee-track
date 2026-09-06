@@ -58,6 +58,34 @@ export function toSqlDateTime(date = new Date()) {
     return date.toISOString().slice(0, 19).replace('T', ' ');
 }
 
+// Parses a SQLite datetime ("YYYY-MM-DD HH:MM:SS", stored in UTC) into a Date.
+export function fromSqlDateTime(value) {
+    return new Date(value.replace(' ', 'T') + 'Z');
+}
+
+// Local time as the value of <input type="datetime-local">: "YYYY-MM-DDTHH:MM:SS".
+export function toDateTimeInput(date) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+        + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+// Reads the value of <input type="datetime-local"> as local time. Returns null for an
+// empty, malformed or impossible value (e.g. 2025-02-31, which the Date constructor
+// would silently roll over into March).
+export function fromDateTimeInput(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec((value ?? '').trim());
+    if (!match) return null;
+
+    const [, year, month, day, hours, minutes, seconds] = match.map(Number);
+    const date = new Date(year, month - 1, day, hours, minutes, seconds || 0, 0);
+
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    if (date.getHours() !== hours || date.getMinutes() !== minutes) return null;
+
+    return date;
+}
+
 // Distributes tracked time across the days of the given year. Returns
 // { 'YYYY-MM-DD': seconds } for every day of the year (zeros included).
 // Tracks are stored in UTC but displayed in the user's local time, so day
@@ -140,6 +168,29 @@ export function signedSecondsToClock(sec) {
     return (sec < 0 ? '-' : '') + secondsToClock(Math.abs(sec));
 }
 
+// Collapses overlapping (and directly touching) time intervals into single ones, so a
+// task's stored records never intersect: given { start, stop } Dates in any order, it
+// returns them sorted oldest first as `merged`, plus `mergedCount` — how many of the
+// given intervals disappeared into their neighbours. The input is left untouched.
+export function mergeTimeIntervals(intervals) {
+    const sorted = [...intervals].sort((a, b) => a.start - b.start);
+    const merged = [];
+    let mergedCount = 0;
+
+    for (const interval of sorted) {
+        const last = merged[merged.length - 1];
+
+        if (last && interval.start <= last.stop) {
+            if (interval.stop > last.stop) last.stop = interval.stop;
+            mergedCount++;
+        } else {
+            merged.push({ start: interval.start, stop: interval.stop });
+        }
+    }
+
+    return { merged, mergedCount };
+}
+
 export function notify(title, message, level) {
     if (!['info', 'success', 'warning', 'critical'].includes(level)) {
         level = 'info';
@@ -154,10 +205,12 @@ export function notify(title, message, level) {
     }
     
     const el = document.createElement('div');
-    el.className = 'py-1 px-2 notification notification-' + level;
+    el.className = 'pt-1 pb-2 px-2 notification notification-' + level;
     el.style.position = 'fixed';
     el.style.width = '350px';
-    el.style.height = '80px';
+    // A minimum, not a fixed height: a long message grows the box instead of
+    // spilling out of its bottom edge.
+    el.style.minHeight = '80px';
     el.style.borderRadius = '5px';
     el.style.top = lastNotificationBottom + 30 + 'px';
     el.style.right = '30px'
@@ -251,6 +304,17 @@ export function notify(title, message, level) {
 // trigger it without importing the view-switching layer (avoids import cycles).
 export function openTaskReport(taskId) {
     document.dispatchEvent(new CustomEvent('open-task-report', { detail: { taskId } }));
+}
+
+// Opens the "edit tracked time" screen of a task, and closes it back to the tasks
+// page. Both go through document-level events for the same reason as openTaskReport:
+// so a view never has to import the view-switching layer.
+export function openTimeEditor(taskId) {
+    document.dispatchEvent(new CustomEvent('open-time-editor', { detail: { taskId } }));
+}
+
+export function closeTimeEditor() {
+    document.dispatchEvent(new CustomEvent('close-time-editor'));
 }
 
 export function notifyInfo(title, message) {

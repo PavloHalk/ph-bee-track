@@ -95,6 +95,25 @@ export default class Timer {
         return !!this.#interval;
     }
 
+    // Whether the timer is counting time for exactly this task. Editing a task's
+    // tracked time is only allowed while that is not the case.
+    isRunningTask(taskId) {
+        return !!this.#interval && String(this.#task?.id) === String(taskId);
+    }
+
+    // Adopt an externally updated copy of the task shown in the header (its tracked
+    // time was edited elsewhere). Without this the widget would keep the stale copy
+    // and the next start would write its outdated counters back over the edit.
+    // A running task is never replaced — it cannot be edited in the first place.
+    syncTask(task) {
+        if (this.#interval) return;
+        if (!this.#task || String(this.#task.id) !== String(task.id)) return;
+
+        this.#task = task;
+        this.#taskNotified = false;
+        this.#renderHeader();
+    }
+
     // Stop timing and drop the task from the header entirely (logout / bee switch).
     clear() {
         this.stop();

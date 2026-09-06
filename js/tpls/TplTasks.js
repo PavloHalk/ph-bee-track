@@ -1,6 +1,6 @@
 import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
-import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, secondsToParts, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
+import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, secondsToParts, openTimeEditor, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
 import { t } from '../i18n.js';
 
 export default class TplTasks extends Tpl {
@@ -40,7 +40,9 @@ export default class TplTasks extends Tpl {
         
         this.#listenBtnCloseTask();
         this.#listenBtnEditTask();
+        this.#listenBtnEditTime();
         this.#listenBtnStopAlarm();
+        this.#listenTaskTimeUpdated();
     }
     
     #listenBtnCreateTask() {
@@ -239,17 +241,7 @@ export default class TplTasks extends Tpl {
                 // Keep the header widget in sync if it currently shows this task.
                 this.#timer.resetHeaderClock(task.id);
 
-                const taskEl = event.target.closest('.task');
-
-                taskEl.querySelector('.timer .h').innerText = '0';
-                taskEl.querySelector('.timer .m').innerText = '00';
-                taskEl.querySelector('.timer .s').innerText = '00';
-
-                taskEl.querySelector('.time-left .h').innerText = taskEl.querySelector('.time-aim .h').innerText;
-                taskEl.querySelector('.time-left .m').innerText = taskEl.querySelector('.time-aim .m').innerText;
-                taskEl.querySelector('.time-left .s').innerText = taskEl.querySelector('.time-aim .s').innerText;
-
-                taskEl.querySelector('.clock-percentage .percentage').innerText = '0.00';
+                this.#renderTaskClocks(event.target.closest('.task'), task.timeAim, 0);
             });
         });
     }
@@ -323,6 +315,47 @@ export default class TplTasks extends Tpl {
         });
     }
     
+    #listenBtnEditTime() {
+        this.#tplTasks.addEventListener('click', async (event) => {
+            if (!event.target.closest('.btn-edit-time')) return;
+
+            const taskEl = event.target.closest('.task');
+
+            if (taskEl.classList.contains('active')) {
+                notifyCritical(
+                    t('tasks.notifications.trackingTitle'),
+                    t('timeEdit.notifications.running')
+                );
+                return;
+            }
+
+            openTimeEditor(taskEl.dataset.taskId);
+        });
+    }
+
+    // The time editor lives on its own screen and only changes the clocks of a single
+    // card, so that card is repainted in place — a full re-render would drop the
+    // running state of whatever task is being tracked meanwhile.
+    #listenTaskTimeUpdated() {
+        document.addEventListener('task-time-updated', async (event) => {
+            if (!this.getElement()?.isConnected) return;
+
+            const taskId = String(event.detail.taskId);
+            const taskEl = this.#tplTasks.querySelector('.task[data-task-id="' + taskId + '"]');
+            if (!taskEl) return;
+
+            const task = await Task.getById(taskId);
+            this.#renderTaskClocks(taskEl, task.timeAim, task.timeElapsed);
+
+            // Keep the cached row in step, so a later full re-render is not stale.
+            const cached = this.#tasks.find((row) => String(row.id) === taskId);
+            if (cached) {
+                cached.time_elapsed = task.timeElapsed;
+                cached.time_elapsed_total = task.timeElapsedTotal;
+            }
+        });
+    }
+
     #listenBtnStopAlarm() {
         this.#tplTasks.addEventListener('click', async (event) => {
             if (!event.target.closest('.btn-stop-alarm')) return;
@@ -341,12 +374,6 @@ export default class TplTasks extends Tpl {
         for (const task of this.#tasks) {
             const taskEl = taskTemplate.cloneNode(true);
             
-            const timeAim = secondsToParts(task.time_aim);
-            const timeElapsed = secondsToParts(task.time_elapsed);
-            const timeDiff = secondsToParts(Math.abs(Number(task.time_aim) - Number(task.time_elapsed)));
-            const percentage = Number(task.time_elapsed) / Number(task.time_aim) * 100;
-            const sign = Number(task.time_aim) < Number(task.time_elapsed) ? '-' : '';
-            
             taskEl.dataset.taskId = task.id;
             
             taskEl.classList.remove('task-template');
@@ -358,23 +385,34 @@ export default class TplTasks extends Tpl {
             
             taskEl.querySelector('.task-title').innerText = task.name
             taskEl.querySelector('.task-description').innerText = task.description;
-            
-            taskEl.querySelector('.time-aim .h').innerText = timeAim.h.toString();
-            taskEl.querySelector('.time-aim .m').innerText = timeAim.m.toString().padStart(2, '0');
-            taskEl.querySelector('.time-aim .s').innerText = timeAim.s.toString().padStart(2, '0');
 
-            taskEl.querySelector('.timer .h').innerText = timeElapsed.h.toString();
-            taskEl.querySelector('.timer .m').innerText = timeElapsed.m.toString().padStart(2, '0');
-            taskEl.querySelector('.timer .s').innerText = timeElapsed.s.toString().padStart(2, '0');
+            this.#renderTaskClocks(taskEl, Number(task.time_aim), Number(task.time_elapsed));
 
-            taskEl.querySelector('.time-left .h').innerText = sign + timeDiff.h.toString();
-            taskEl.querySelector('.time-left .m').innerText = timeDiff.m.toString().padStart(2, '0');
-            taskEl.querySelector('.time-left .s').innerText = timeDiff.s.toString().padStart(2, '0');
-
-            taskEl.querySelector('.clock-percentage .percentage').innerText = percentage.toFixed(2);
-            
             this.#tplTasks.prepend(taskEl);
         }
     }
-    
+
+    // Paints every time-derived field of one card: the goal, the elapsed clock, the
+    // time left to the goal (negative once the goal is passed) and the percentage.
+    #renderTaskClocks(taskEl, timeAim, timeElapsed) {
+        const aim = secondsToParts(timeAim);
+        const elapsed = secondsToParts(timeElapsed);
+        const diff = secondsToParts(Math.abs(timeAim - timeElapsed));
+        const sign = timeAim < timeElapsed ? '-' : '';
+
+        taskEl.querySelector('.time-aim .h').innerText = aim.h.toString();
+        taskEl.querySelector('.time-aim .m').innerText = aim.m.toString().padStart(2, '0');
+        taskEl.querySelector('.time-aim .s').innerText = aim.s.toString().padStart(2, '0');
+
+        taskEl.querySelector('.timer .h').innerText = elapsed.h.toString();
+        taskEl.querySelector('.timer .m').innerText = elapsed.m.toString().padStart(2, '0');
+        taskEl.querySelector('.timer .s').innerText = elapsed.s.toString().padStart(2, '0');
+
+        taskEl.querySelector('.time-left .h').innerText = sign + diff.h.toString();
+        taskEl.querySelector('.time-left .m').innerText = diff.m.toString().padStart(2, '0');
+        taskEl.querySelector('.time-left .s').innerText = diff.s.toString().padStart(2, '0');
+
+        taskEl.querySelector('.clock-percentage .percentage').innerText =
+            (timeElapsed / timeAim * 100).toFixed(2);
+    }
 }

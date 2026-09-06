@@ -1,0 +1,148 @@
+<h4 class="h4 text-center mb-1" data-i18n="timeEdit.title">Редагування витраченого часу</h4>
+<p class="text-center text-secondary time-edit-subtitle mb-3"></p>
+
+<form name="edit-time" class="time-edit-form mx-auto">
+    <div class="time-edit-hints mb-3 p-2">
+        <p class="mb-1" data-i18n="timeEdit.hint">Кожен рядок таблиці — це один запис відстеженого часу. Виправте початок і кінець потрібного запису, додайте нові рядки або видаліть зайві. Час вказується у вашому місцевому часовому поясі.</p>
+        <p class="mb-1" data-i18n="timeEdit.hintOverlap">Записи не можуть перетинатися в часі: якщо після редагування два або більше записів перетинаються (чи стикаються), при збереженні вони автоматично об'єднаються в один.</p>
+        <p class="m-0" data-i18n="timeEdit.hintTotal">На ту саму різницю, на яку зміниться сумарний час записів, зміниться і затрачений час самої задачі.</p>
+    </div>
+
+    <table class="time-edit-table">
+        <thead>
+            <tr>
+                <th class="col-number" data-i18n="timeEdit.table.number">№</th>
+                <th data-i18n="timeEdit.table.start">Початок</th>
+                <th data-i18n="timeEdit.table.stop">Кінець</th>
+                <th class="col-duration" data-i18n="timeEdit.table.duration">Тривалість</th>
+                <th class="col-actions" data-i18n="timeEdit.table.actions">Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="record-template d-none">
+                <td class="record-number text-center"></td>
+                <td>
+                    <input type="datetime-local" step="1" class="record-input record-start" />
+                    <p class="field-error-msg record-start-error"></p>
+                </td>
+                <td>
+                    <input type="datetime-local" step="1" class="record-input record-stop" />
+                    <p class="field-error-msg record-stop-error"></p>
+                </td>
+                <td class="record-duration text-end"></td>
+                <td class="text-center">
+                    <button type="button" class="btn-close btn-delete-record" title="Видалити запис" data-i18n-title="timeEdit.table.delete"></button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="records-empty text-center text-secondary mt-2 mb-0 d-none" data-i18n="timeEdit.table.empty">Для цієї задачі ще немає записів часу. Додайте перший запис.</p>
+
+    <div class="mt-3">
+        <span class="btn btn-outline-primary btn-sm btn-add-record" data-i18n="timeEdit.add">Додати запис</span>
+    </div>
+
+    <div class="time-edit-totals mt-3 p-2">
+        <div class="total-line total-records">
+            <span class="total-label" data-i18n="timeEdit.totals.records">Сумарний час записів</span>
+            <span class="total-value"></span>
+            <span class="total-was"></span>
+        </div>
+        <div class="total-line total-elapsed">
+            <span class="total-label" data-i18n="timeEdit.totals.elapsed">Затрачений час задачі</span>
+            <span class="total-value"></span>
+            <span class="total-was"></span>
+        </div>
+        <div class="total-line total-elapsed-total">
+            <span class="total-label" data-i18n="timeEdit.totals.elapsedTotal">Повний затрачений час</span>
+            <span class="total-value"></span>
+            <span class="total-was"></span>
+        </div>
+    </div>
+
+    <p class="time-edit-overlap text-center mt-3 mb-0 d-none"></p>
+    <p class="time-edit-error field-error-msg text-center mt-3 mb-0"></p>
+
+    <div class="text-center mt-3 mb-4">
+        <span class="btn btn-primary btn-save-time" data-i18n="timeEdit.save">Зберегти</span>
+        <span class="btn btn-primary btn-cancel-time" data-i18n="timeEdit.cancel">Скасувати</span>
+    </div>
+</form>
+
+<style>
+    .tpl-edit-time .time-edit-form {
+        max-width: 900px;
+    }
+    .tpl-edit-time .time-edit-hints {
+        font-size: 13px;
+        color: var(--bs-secondary-color);
+        border-left: 3px solid var(--bs-primary);
+        background-color: #f6f8fa;
+        border-radius: 0 5px 5px 0;
+    }
+
+    .tpl-edit-time .time-edit-table .col-number {
+        width: 50px;
+    }
+    .tpl-edit-time .time-edit-table .col-duration {
+        width: 130px;
+    }
+    .tpl-edit-time .time-edit-table .col-actions {
+        width: 60px;
+    }
+    .tpl-edit-time .time-edit-table td {
+        vertical-align: top;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+    .tpl-edit-time .time-edit-table .record-number,
+    .tpl-edit-time .time-edit-table .record-duration {
+        font-family: monospace;
+        padding-top: 10px;
+    }
+    /* datetime-local is not covered by the global "form input[type=text]" rule. */
+    .tpl-edit-time .record-input {
+        width: 100%;
+    }
+    .tpl-edit-time .btn-delete-record {
+        margin-top: 8px;
+        opacity: 0.4;
+    }
+    .tpl-edit-time .btn-delete-record:hover {
+        opacity: 1;
+    }
+
+    .tpl-edit-time .time-edit-totals {
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px grey;
+    }
+    .tpl-edit-time .total-line {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+    .tpl-edit-time .total-label {
+        flex: 1 1 auto;
+    }
+    .tpl-edit-time .total-value {
+        font-family: monospace;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+    .tpl-edit-time .total-was {
+        flex: 0 0 130px;
+        text-align: right;
+        font-size: 80%;
+        color: var(--bs-tertiary-color);
+        white-space: nowrap;
+    }
+
+    .tpl-edit-time .time-edit-overlap {
+        color: #a06000;
+        font-size: 90%;
+    }
+</style>

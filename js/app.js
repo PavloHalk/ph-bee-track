@@ -1,6 +1,6 @@
 import { executeSql, loadConfig } from './pyapi.js';
 import { initI18n, setLanguage, getLanguage, availableLanguages, t } from './i18n.js';
-import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats} from './tplFunctions.js';
+import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, showEditTime} from './tplFunctions.js';
 import User from './models/User.js';
 import Timer from './Timer.js';
 import { showAbout, notifyCritical, openTaskReport } from './utils.js';
@@ -95,6 +95,19 @@ document.addEventListener('open-task-report', async (event) => {
     const userId = document.querySelector('header .profile').dataset.userId;
     if (!Number(userId)) return;
     await showStats(userId, Number(event.detail.taskId), timer);
+});
+// The tracked-time editor is opened from a task card and closed back to the tasks
+// page; both directions go through document-level events so neither the cards nor the
+// editor has to know about the view-switching layer.
+document.addEventListener('open-time-editor', async (event) => {
+    const userId = document.querySelector('header .profile').dataset.userId;
+    if (!Number(userId)) return;
+    await showEditTime(Number(event.detail.taskId), timer);
+});
+document.addEventListener('close-time-editor', async () => {
+    const userId = document.querySelector('header .profile').dataset.userId;
+    if (!Number(userId)) return;
+    await showTasks(userId, timer);
 });
 document.querySelector('header .btn-about').addEventListener('click', () => {
     showAbout();

@@ -3,6 +3,7 @@ import TplSelectUser from './tpls/TplSelectUser.js';
 import TplUserProfile from './tpls/TplUserProfile.js';
 import TplStatContainer from "./tpls/TplStatContainer.js";
 import TplTasks from './tpls/TplTasks.js';
+import TplEditTime from './tpls/TplEditTime.js';
 
 const app = document.getElementById('app');
 
@@ -53,6 +54,26 @@ export async function showTasks(userId, timer) {
 
     document.querySelector('header .btn-stat').classList.remove('d-none');
     document.querySelector('header .btn-tasks').classList.add('d-none');
+}
+
+// The tracked-time editor of one task. Like the statistics screen it only hides the
+// tasks page instead of dropping it, so coming back keeps the timer state on the cards.
+export async function showEditTime(taskId, timer) {
+    const tpls = document.querySelectorAll('.tpl');
+
+    for (const tpl of tpls) {
+        if (tpl.classList.contains('tpl-tasks')) {
+            tpl.classList.add('d-none');
+        } else {
+            tpl.remove();
+        }
+    }
+
+    const tpl = await TplEditTime.create(taskId, timer);
+    app.append(tpl.getElement());
+
+    document.querySelector('header .btn-stat').classList.remove('d-none');
+    document.querySelector('header .btn-tasks').classList.remove('d-none');
 }
 
 export async function showStats(userId, taskId = null, timer = null) {

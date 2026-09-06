@@ -6,6 +6,14 @@
         <div class="task-description px-1"></div>
         <div class="timer text-center mt-2 mb-2">
             <span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span>
+            <span class="btn-edit-time" title="Редагувати витрачений час" data-i18n-title="tasks.card.editTime">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13.5 20.4A8.5 8.5 0 1 1 20.4 13.5" />
+                    <path d="M12 7.5V12l3 1.8" />
+                    <path d="M15.2 22l-2.6 .6 .6-2.6 6.4-6.4 2 2z" />
+                </svg>
+            </span>
         </div>
 
         <div class="task-stats">
@@ -168,6 +176,7 @@
         overflow-y: auto;
     }
     .tpl-tasks .timer {
+        position: relative;
         font-family: monospace;
         font-size: 30px;
     }
@@ -209,6 +218,32 @@
     .tpl-tasks .btn-edit-task {
         background-image: url("../img/edit.png");
         right: 5px;
+    }
+
+    /* Sits at the right end of the card clock and, like the buttons above,
+       only appears while the card is hovered. */
+    .tpl-tasks .btn-edit-time {
+        position: absolute;
+        display: none;
+        top: 50%;
+        right: 2px;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        line-height: 0;
+        opacity: 0.55;
+        cursor: pointer;
+    }
+    .tpl-tasks .task:hover .btn-edit-time {
+        display: block;
+    }
+    .tpl-tasks .btn-edit-time:hover {
+        opacity: 1;
+    }
+    .tpl-tasks .btn-edit-time svg {
+        width: 22px;
+        height: 22px;
+        pointer-events: none;
     }
     
     .tpl-tasks .btn-stop-alarm {

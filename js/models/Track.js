@@ -48,6 +48,52 @@ export default class Track extends Model {
         return await executeSql(sql, [taskId]);
     }
 
+    // Same set as getAllForTask, but with the ids and in chronological order — the
+    // rows the time editor puts on screen and writes back through replaceForTask.
+    static async getRecordsForTask(taskId) {
+        const sql = `SELECT id, started_at, stopped_at FROM tracks
+                            WHERE task_id = ?
+                            ORDER BY started_at, id`;
+
+        return await executeSql(sql, [taskId]);
+    }
+
+    // Makes the task's stored records match `intervals` exactly — a list of
+    // { startedAt, stoppedAt } SQL strings, already sorted and free of overlaps.
+    // The existing rows are reused (updated in place) instead of being wiped and
+    // re-inserted, so ids survive wherever possible and untouched rows cost no query;
+    // surplus rows are deleted, missing ones inserted.
+    static async replaceForTask(userId, taskId, intervals) {
+        const existing = await this.getRecordsForTask(taskId);
+
+        for (let i = 0; i < intervals.length; i++) {
+            const { startedAt, stoppedAt } = intervals[i];
+
+            if (i >= existing.length) {
+                await executeSql(
+                    `INSERT INTO tracks (user_id, task_id, started_at, stopped_at) VALUES(?, ?, ?, ?)`,
+                    [userId, taskId, startedAt, stoppedAt]
+                );
+                continue;
+            }
+
+            if (existing[i].started_at === startedAt && existing[i].stopped_at === stoppedAt) continue;
+
+            await executeSql(
+                `UPDATE tracks SET started_at=?, stopped_at=? WHERE id=?`,
+                [startedAt, stoppedAt, existing[i].id]
+            );
+        }
+
+        const surplus = existing.slice(intervals.length).map((row) => row.id);
+        if (surplus.length) {
+            await executeSql(
+                `DELETE FROM tracks WHERE id IN (${surplus.map(() => '?').join(', ')})`,
+                surplus
+            );
+        }
+    }
+
     // Tracks that overlap the week [monday, monday + 7 days).
     // monday — local date (Monday at 00:00); the boundaries are converted to UTC,
     // because started_at/stopped_at are stored in UTC.
