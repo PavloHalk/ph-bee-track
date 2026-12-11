@@ -21,6 +21,12 @@ import {
 // the selected one — the elapsed time by default. The Timer only paints the tiles; the
 // big digits follow them through a MutationObserver, so the Timer needs no knowledge
 // of which tile is selected.
+//
+// The big digits are sized to the window: as wide as the CSS allows, and then shrunk
+// just enough for the whole page to fit the height without a scrollbar.
+
+// The big digits never get smaller than this, even if the page then has to scroll.
+const MIN_CLOCK_SIZE = 64;
 export default class TplTimerView extends Tpl {
     #task = null;
     #timer = null;
@@ -47,8 +53,12 @@ export default class TplTimerView extends Tpl {
         this.#render();
         this.#selectStat('current');
 
+        this.#listenNotifyToggle();
         this.#listenStatSelect();
         this.#observeStats();
+
+        this.#fitClock();
+        this.#observeWindowSize();
         this.#listenBtnStart();
         this.#listenBtnStop();
         this.#listenBtnReset();
@@ -56,6 +66,46 @@ export default class TplTimerView extends Tpl {
         this.#listenBtnEdit();
         this.#listenBtnArchive();
         this.#listenBtnStopAlarm();
+    }
+
+    // Labels in another language can wrap differently and change the page height.
+    onLanguageChanged() {
+        this.#fitClock();
+    }
+
+    // Shrinks the big digits by exactly as much as the page overflows the screen area
+    // below the header. Their line-height is 1, so every pixel of font size taken off
+    // is a pixel of height. Starts from the CSS size each time, so a taller window
+    // grows them back.
+    #fitClock() {
+        const main = this.getElement()?.parentElement;
+        if (!main || !this.getElement().isConnected) return;
+
+        const clock = this.#view.querySelector('.timer-view-clock');
+        clock.style.fontSize = '';
+
+        const overflow = main.scrollHeight - main.clientHeight;
+        if (overflow <= 0) return;
+
+        const size = parseFloat(getComputedStyle(clock).fontSize);
+        clock.style.fontSize = Math.max(MIN_CLOCK_SIZE, Math.floor(size - overflow)) + 'px';
+    }
+
+    // The screen area keeps its size whatever the page holds (it scrolls instead), so
+    // observing it reacts to window resizes only and cannot loop on the font change.
+    // The page is dropped without a hook, hence the disconnect once it is gone.
+    #observeWindowSize() {
+        const main = this.getElement().parentElement;
+        if (!main) return;
+
+        const observer = new ResizeObserver(() => {
+            if (!this.getElement()?.isConnected) {
+                observer.disconnect();
+                return;
+            }
+            this.#fitClock();
+        });
+        observer.observe(main);
     }
 
     #isRunning() {
@@ -78,12 +128,45 @@ export default class TplTimerView extends Tpl {
 
         paintTaskClocks(view, task.timeAim, task.timeElapsed, task.timeElapsedTotal);
 
+        view.querySelector('.notify-toggle').checked = !!task.playSound;
+
         // From here on the Timer keeps these in step; this only sets the initial state.
         const running = this.#isRunning();
         view.querySelector('.btn-start').classList.toggle('disabled', running);
         view.querySelector('.btn-stop').classList.toggle('disabled', !running);
         view.classList.toggle('active', running);
         view.querySelector('.btn-stop-alarm').classList.toggle('d-none', !(running && this.#timer.isAlarmActive()));
+    }
+
+    // Switches "notify when the goal is reached" right here. The switch shows the saved
+    // state: it is flipped back at once and only moves once the DB write has gone
+    // through, so a failed write cannot leave it showing a setting that is not stored.
+    #listenNotifyToggle() {
+        const toggle = this.#view.querySelector('.notify-toggle');
+
+        toggle.addEventListener('change', async () => {
+            const playSound = toggle.checked ? 1 : 0;
+            toggle.checked = !playSound;
+            toggle.disabled = true;
+
+            try {
+                const task = new Task();
+                task.id = this.#task.id;
+                task.playSound = playSound;
+                await task.savePlaySound();
+
+                this.#task.playSound = playSound;
+                // A running timer keeps its own copy and writes it back every few seconds.
+                this.#timer.setPlaySound(this.#task.id, playSound);
+                toggle.checked = !!playSound;
+            } catch (error) {
+                console.error(error);
+                notifyCritical(t('errors.unexpectedTitle'), t('errors.unexpected'));
+            } finally {
+                toggle.disabled = false;
+                toggle.focus();
+            }
+        });
     }
 
     // Marks one tile as selected and shows its value in the big digits.
@@ -96,20 +179,14 @@ export default class TplTimerView extends Tpl {
         this.#mirrorSelectedStat();
     }
 
-    // Copies the selected tile's value (and its label) into the big digits.
+    // Copies the selected tile's value into the big digits.
     #mirrorSelectedStat() {
         const tile = this.#view.querySelector('.timer-view-stat.selected');
         if (!tile) return;
 
-        const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
-
         const clock = this.#view.querySelector('.timer-view-clock');
-        const value = text(tile.querySelector('.timer-view-stat-value'));
+        const value = tile.querySelector('.timer-view-stat-value').textContent.replace(/\s+/g, ' ').trim();
         if (clock.textContent !== value) clock.textContent = value;
-
-        const label = this.#view.querySelector('.timer-view-clock-label');
-        const caption = text(tile.querySelector('.timer-view-stat-label'));
-        if (label.textContent !== caption) label.textContent = caption;
     }
 
     #listenStatSelect() {
@@ -131,8 +208,8 @@ export default class TplTimerView extends Tpl {
         });
     }
 
-    // Every repaint of the tiles — a timer tick, a reset, a language switch relabeling
-    // them — is mirrored into the big digits. Only the tiles are observed, so writing
+    // Every repaint of the tiles — a timer tick, a reset — is mirrored into the big
+    // digits. Only the tiles are observed, so writing
     // the big digits cannot trigger the observer again.
     #observeStats() {
         const observer = new MutationObserver(() => this.#mirrorSelectedStat());

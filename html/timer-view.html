@@ -31,8 +31,8 @@
     <h2 class="timer-view-title text-center"></h2>
     <div class="timer-view-description text-center"></div>
 
-    <!-- Mirrors the value of the selected tile below (the elapsed time by default). -->
-    <div class="timer-view-clock-label text-center"></div>
+    <!-- Mirrors the value of the selected tile below (the elapsed time by default).
+         It has no caption of its own: the highlighted tile already says what it is. -->
     <div class="timer-view-clock text-center">--:--:--</div>
     <!-- Always the share of the current goal done since the last reset, whatever tile
          is selected: the tooltip says so, as it would otherwise read as the big digits'. -->
@@ -40,6 +40,22 @@
          data-i18n-title="timerView.progressHint">
         <div class="timer-view-progress-track"><div class="progress-fill"></div></div>
     </div>
+
+    <!-- The task's "notify when the goal is reached" flag (play_sound), switchable on
+         the fly. A real checkbox, so it works from the keyboard as well. -->
+    <label class="timer-view-notify" title="Натисніть, щоб увімкнути або вимкнути" data-i18n-title="timerView.notifyHint">
+        <input type="checkbox" class="notify-toggle" />
+        <span class="notify-switch" aria-hidden="true"></span>
+        <svg class="notify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
+            <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+            <path class="notify-icon-slash" d="M3 3l18 18" />
+        </svg>
+        <span><span data-i18n="timerView.notify">Сповіщення про досягнення цілі</span>:
+            <strong class="notify-state notify-state-on" data-i18n="timerView.notifyOn">увімкнено</strong><strong
+                class="notify-state notify-state-off" data-i18n="timerView.notifyOff">вимкнено</strong></span>
+    </label>
 
     <div class="timer-view-buttons text-center">
         <span class="btn btn-success btn-start disabled" data-i18n="tasks.card.start">Старт</span>
@@ -89,6 +105,9 @@
 </div>
 
 <style>
+    /* Vertical spacing shrinks with the window height (clamp + vh), so a low window
+       does not need a scrollbar; on a tall one every gap keeps its full size. The big
+       digits are fitted to the remaining height in JS (TplTimerView#fitClock). */
     .tpl-timer-view {
         display: flex;
         min-height: 100%;
@@ -107,7 +126,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 20px 24px 32px;
+        padding: clamp(12px, 2vh, 20px) 24px clamp(12px, 3vh, 32px);
         border-radius: 10px;
         color: var(--tv-text);
     }
@@ -154,7 +173,7 @@
 
     .tpl-timer-view .timer-view-title {
         max-width: 900px;
-        margin: 16px 0 0;
+        margin: clamp(4px, 1.5vh, 16px) 0 0;
         font-size: 2.2rem;
         overflow-wrap: anywhere;
     }
@@ -166,15 +185,8 @@
         opacity: 0.85;
     }
 
-    .tpl-timer-view .timer-view-clock-label {
-        margin-top: 40px;
-        font-size: 15px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        opacity: 0.85;
-    }
     .tpl-timer-view .timer-view-clock {
-        margin-top: 4px;
+        margin-top: clamp(8px, 2.6vh, 28px);
         white-space: nowrap;
         font-family: monospace;
         font-size: clamp(64px, 11vw, 150px);
@@ -207,7 +219,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
-        margin-top: 28px;
+        margin-top: clamp(12px, 2.6vh, 28px);
     }
     .tpl-timer-view .timer-view-buttons .btn {
         min-width: 110px;
@@ -218,6 +230,74 @@
         box-shadow: 0 0 5px black;
     }
 
+    .tpl-timer-view .timer-view-notify {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: clamp(10px, 2vh, 22px);
+        padding: 6px 14px;
+        border-radius: 20px;
+        background-color: var(--tv-veil);
+        font-size: 15px;
+        cursor: pointer;
+        user-select: none;
+    }
+    .tpl-timer-view .timer-view-notify:hover {
+        background-color: var(--tv-veil-strong);
+    }
+    /* The checkbox itself is hidden but stays focusable; the switch draws its state. */
+    .tpl-timer-view .notify-toggle {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+    .tpl-timer-view .notify-switch {
+        position: relative;
+        flex-shrink: 0;
+        width: 36px;
+        height: 20px;
+        border: 2px solid var(--tv-text);
+        border-radius: 10px;
+        transition: background-color 0.15s;
+    }
+    .tpl-timer-view .notify-switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--tv-text);
+        transition: transform 0.15s, background-color 0.15s;
+    }
+    .tpl-timer-view .notify-toggle:checked + .notify-switch {
+        background-color: var(--tv-text);
+    }
+    .tpl-timer-view .notify-toggle:checked + .notify-switch::after {
+        transform: translateX(16px);
+        background-color: var(--tv-veil-strong);
+    }
+    .tpl-timer-view .notify-toggle:focus-visible + .notify-switch {
+        outline: 2px dashed var(--tv-text);
+        outline-offset: 2px;
+    }
+    .tpl-timer-view .notify-toggle:disabled ~ * {
+        opacity: 0.6;
+    }
+    .tpl-timer-view .notify-icon {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+    }
+    .tpl-timer-view .notify-toggle:checked ~ .notify-icon .notify-icon-slash,
+    .tpl-timer-view .notify-toggle:checked ~ * .notify-state-off,
+    .tpl-timer-view .notify-toggle:not(:checked) ~ * .notify-state-on {
+        display: none;
+    }
+
     /* Six tiles: one row on a wide window, two rows of three (or three of two)
        on a narrower one — never a lone tile left on a row of its own. */
     .tpl-timer-view .timer-view-stats {
@@ -225,7 +305,7 @@
         grid-template-columns: repeat(6, 1fr);
         gap: 12px;
         width: min(1140px, 100%);
-        margin-top: 44px;
+        margin-top: clamp(14px, 4vh, 44px);
     }
     @media (max-width: 1050px) {
         .tpl-timer-view .timer-view-stats {

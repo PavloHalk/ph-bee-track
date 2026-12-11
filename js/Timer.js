@@ -114,6 +114,16 @@ export default class Timer {
         this.#renderHeader();
     }
 
+    // Adopt a changed "notify when the goal is reached" flag of a task. The Timer's own
+    // copy is what its periodic saves write back, so it must not keep the old value;
+    // switching it off also silences an alarm that is sounding right now.
+    setPlaySound(taskId, playSound) {
+        if (!this.#task || String(this.#task.id) !== String(taskId)) return;
+
+        this.#task.playSound = playSound ? 1 : 0;
+        if (!playSound) this.dismissAlarm();
+    }
+
     // Stop timing and drop the task from the header entirely (logout / bee switch).
     clear() {
         this.stop();

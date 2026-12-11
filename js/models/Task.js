@@ -49,6 +49,12 @@ export default class Task extends Model {
         }
     }
     
+    // Writes only the "notify when the goal is reached" flag. A full save() would also
+    // write the time counters, which a running timer may be updating meanwhile.
+    async savePlaySound() {
+        await executeSql(`UPDATE tasks SET play_sound=? WHERE id=?`, [this.playSound ? 1 : 0, this.id]);
+    }
+
     async archive() {
         await executeSql(`UPDATE tasks SET is_deleted=1 WHERE id=?`, [this.id]);
     }
