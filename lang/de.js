@@ -138,6 +138,7 @@ export default {
         close: 'Schließen',
         current: 'Aktuell erfasste Zeit',
         selectHint: 'In großen Ziffern anzeigen',
+        progressHint: 'Wie viel vom aktuellen Ziel erledigt ist – seit dem letzten Zurücksetzen des Timers',
         aim: 'Ziel',
         timeLeft: 'Verbleibende Zeit',
         percentLeft: 'Verbleibender Anteil',

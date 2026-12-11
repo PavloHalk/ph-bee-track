@@ -138,6 +138,7 @@ export default {
         close: 'Stäng',
         current: 'Aktuell förbrukad tid',
         selectHint: 'Visa med stora siffror',
+        progressHint: 'Hur mycket av det aktuella målet som är klart – sedan timern senast återställdes',
         aim: 'Mål',
         timeLeft: 'Återstående tid',
         percentLeft: 'Återstående procent',

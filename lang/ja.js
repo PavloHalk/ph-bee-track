@@ -138,6 +138,7 @@ export default {
         close: '閉じる',
         current: '現在の経過時間',
         selectHint: '大きな数字で表示',
+        progressHint: '現在の目標の達成度（前回タイマーをリセットしてから）',
         aim: '目標',
         timeLeft: '残り時間',
         percentLeft: '残りの割合',

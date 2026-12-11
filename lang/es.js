@@ -138,6 +138,7 @@ export default {
         close: 'Cerrar',
         current: 'Tiempo transcurrido actual',
         selectHint: 'Mostrar en cifras grandes',
+        progressHint: 'Cuánto del objetivo actual se ha completado, desde el último reinicio del temporizador',
         aim: 'Objetivo',
         timeLeft: 'Tiempo restante',
         percentLeft: 'Porcentaje restante',

@@ -138,6 +138,7 @@ export default {
         close: 'Close',
         current: 'Current elapsed time',
         selectHint: 'Show in large digits',
+        progressHint: 'How much of the current goal is done — since the last timer reset',
         aim: 'Goal',
         timeLeft: 'Time left',
         percentLeft: 'Percent left',

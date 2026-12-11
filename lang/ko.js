@@ -138,6 +138,7 @@ export default {
         close: '닫기',
         current: '현재 경과 시간',
         selectHint: '큰 숫자로 표시',
+        progressHint: '현재 목표 중 완료한 정도 (마지막 타이머 초기화 이후)',
         aim: '목표',
         timeLeft: '남은 시간',
         percentLeft: '남은 비율',

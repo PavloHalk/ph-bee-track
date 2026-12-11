@@ -39,6 +39,11 @@ export default class TplTimerView extends Tpl {
         this.#view = this.getElement().querySelector('.timer-view');
         this.#task = await Task.getById(taskId);
 
+        // The header widget switches to the task this page is about, even before it is
+        // started. Not while another task is being timed: the header always shows the
+        // running task, and switching would stop it.
+        if (!this.#timer.isRunning()) this.#timer.setTask(this.#task);
+
         this.#render();
         this.#selectStat('current');
 

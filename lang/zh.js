@@ -138,6 +138,7 @@ export default {
         close: '关闭',
         current: '当前用时',
         selectHint: '以大数字显示',
+        progressHint: '当前目标已完成的部分（自上次重置计时器以来）',
         aim: '目标',
         timeLeft: '剩余时间',
         percentLeft: '剩余百分比',

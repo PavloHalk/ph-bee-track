@@ -138,6 +138,7 @@ export default {
         close: 'Fechar',
         current: 'Tempo decorrido atual',
         selectHint: 'Mostrar em números grandes',
+        progressHint: 'Quanto da meta atual foi concluído, desde a última redefinição do cronômetro',
         aim: 'Meta',
         timeLeft: 'Tempo restante',
         percentLeft: 'Porcentagem restante',

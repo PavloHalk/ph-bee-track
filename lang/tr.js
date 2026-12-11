@@ -138,6 +138,7 @@ export default {
         close: 'Kapat',
         current: 'Geçerli harcanan süre',
         selectHint: 'Büyük rakamlarla göster',
+        progressHint: 'Mevcut hedefin ne kadarı tamamlandı — zamanlayıcının son sıfırlanmasından bu yana',
         aim: 'Hedef',
         timeLeft: 'Kalan süre',
         percentLeft: 'Kalan yüzde',

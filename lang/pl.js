@@ -138,6 +138,7 @@ export default {
         close: 'Zamknij',
         current: 'Bieżący czas wykonania',
         selectHint: 'Pokaż dużymi cyframi',
+        progressHint: 'Ile z bieżącego celu wykonano – od ostatniego resetu licznika',
         aim: 'Cel',
         timeLeft: 'Pozostały czas',
         percentLeft: 'Pozostały procent',

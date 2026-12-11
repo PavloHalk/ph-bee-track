@@ -138,6 +138,7 @@ export default {
         close: 'Zavřít',
         current: 'Aktuální strávený čas',
         selectHint: 'Zobrazit velkými číslicemi',
+        progressHint: 'Kolik z aktuálního cíle je splněno – od posledního resetu časovače',
         aim: 'Cíl',
         timeLeft: 'Zbývající čas',
         percentLeft: 'Zbývající procenta',

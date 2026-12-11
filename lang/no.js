@@ -138,6 +138,7 @@ export default {
         close: 'Lukk',
         current: 'Nåværende brukt tid',
         selectHint: 'Vis med store sifre',
+        progressHint: 'Hvor mye av det nåværende målet som er fullført – siden tidtakeren sist ble nullstilt',
         aim: 'Mål',
         timeLeft: 'Gjenstående tid',
         percentLeft: 'Gjenstående prosent',

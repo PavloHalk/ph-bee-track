@@ -138,6 +138,7 @@ export default {
         close: 'Chiudi',
         current: 'Tempo trascorso attuale',
         selectHint: 'Mostra in cifre grandi',
+        progressHint: 'Quanto dell\'obiettivo attuale è completato, dall\'ultima reimpostazione del timer',
         aim: 'Obiettivo',
         timeLeft: 'Tempo rimanente',
         percentLeft: 'Percentuale rimanente',

@@ -138,6 +138,7 @@ export default {
         close: 'Fermer',
         current: 'Temps écoulé actuel',
         selectHint: 'Afficher en grands chiffres',
+        progressHint: 'Part de l\'objectif actuel accomplie, depuis la dernière réinitialisation du minuteur',
         aim: 'Objectif',
         timeLeft: 'Temps restant',
         percentLeft: 'Pourcentage restant',
