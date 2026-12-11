@@ -1,6 +1,6 @@
 import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
-import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, paintTaskClocks, openTimeEditor, openTimerView, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
+import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, paintTaskClocks, needsLightText, openTimeEditor, openTimerView, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
 import { t } from '../i18n.js';
 
 export default class TplTasks extends Tpl {
@@ -442,6 +442,8 @@ export default class TplTasks extends Tpl {
 
             taskEl.style.backgroundColor = task.color;
             taskEl.style.boxShadow = '0 0 50px ' + task.color;
+            // Light text on dark task colors, the same rule as the full-page timer uses.
+            taskEl.classList.toggle('on-dark', needsLightText(task.color));
             
             taskEl.querySelector('.task-title').innerText = task.name
             taskEl.querySelector('.task-description').innerText = task.description;

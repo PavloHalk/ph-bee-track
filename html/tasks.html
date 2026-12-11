@@ -141,6 +141,24 @@
            their text must not follow the theme's body color either. */
         color: var(--app-card-text);
     }
+    /* A dark task color gets light text (see needsLightText), and the black icons and
+       the dark outline button are flipped to match. */
+    .tpl-tasks .task.on-dark:not(.new-task) {
+        color: #fff;
+    }
+    .tpl-tasks .task.on-dark .btn-task-top {
+        filter: invert(1);
+    }
+    .tpl-tasks .task.on-dark .btn-reset {
+        --bs-btn-color: #fff;
+        --bs-btn-border-color: #fff;
+        --bs-btn-hover-color: #000;
+        --bs-btn-hover-bg: #fff;
+        --bs-btn-hover-border-color: #fff;
+        --bs-btn-active-color: #000;
+        --bs-btn-active-bg: #fff;
+        --bs-btn-active-border-color: #fff;
+    }
     .tpl-tasks .task-title {
         display: -webkit-box;
         -webkit-line-clamp: 2;
