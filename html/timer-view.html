@@ -9,14 +9,23 @@
             </svg>
             <span data-i18n="tasks.card.archive">Архівувати задачу</span>
         </span>
-        <span class="btn btn-sm btn-timer-view btn-edit-task" title="Редагувати задачу" data-i18n-title="tasks.card.edit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z" />
-                <path d="M13.5 6.5l4 4" />
-            </svg>
-            <span data-i18n="tasks.card.edit">Редагувати задачу</span>
-        </span>
+        <div class="timer-view-actions-end">
+            <span class="btn btn-sm btn-timer-view btn-edit-task" title="Редагувати задачу" data-i18n-title="tasks.card.edit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z" />
+                    <path d="M13.5 6.5l4 4" />
+                </svg>
+                <span data-i18n="tasks.card.edit">Редагувати задачу</span>
+            </span>
+            <span class="btn btn-sm btn-timer-view btn-close-view">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                <span data-i18n="timerView.close">Закрити</span>
+            </span>
+        </div>
     </div>
 
     <h2 class="timer-view-title text-center"></h2>
@@ -36,7 +45,6 @@
         <span class="btn btn-success btn-start disabled" data-i18n="tasks.card.start">Старт</span>
         <span class="btn btn-danger btn-stop disabled" data-i18n="tasks.card.stop">Стоп</span>
         <span class="btn btn-timer-view btn-reset" data-i18n="tasks.card.reset">Скинути</span>
-        <span class="btn btn-timer-view btn-close-view" data-i18n="timerView.close">Закрити</span>
     </div>
 
     <!-- Each tile can be selected: its value is then shown in the big digits above. -->
@@ -119,6 +127,10 @@
         align-self: stretch;
         display: flex;
         justify-content: space-between;
+        gap: 8px;
+    }
+    .tpl-timer-view .timer-view-actions-end {
+        display: flex;
         gap: 8px;
     }
     .tpl-timer-view .btn-timer-view {
