@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Lukk',
+        current: 'Nåværende brukt tid',
+        selectHint: 'Vis med store sifre',
         aim: 'Mål',
         timeLeft: 'Gjenstående tid',
         percentLeft: 'Gjenstående prosent',

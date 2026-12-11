@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Kapat',
+        current: 'Geçerli harcanan süre',
+        selectHint: 'Büyük rakamlarla göster',
         aim: 'Hedef',
         timeLeft: 'Kalan süre',
         percentLeft: 'Kalan yüzde',

@@ -22,9 +22,9 @@
     <h2 class="timer-view-title text-center"></h2>
     <div class="timer-view-description text-center"></div>
 
-    <div class="timer timer-view-clock text-center">
-        <span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span>
-    </div>
+    <!-- Mirrors the value of the selected tile below (the elapsed time by default). -->
+    <div class="timer-view-clock-label text-center"></div>
+    <div class="timer-view-clock text-center">--:--:--</div>
     <div class="timer-view-progress"><div class="progress-fill"></div></div>
 
     <div class="timer-view-buttons text-center">
@@ -34,24 +34,35 @@
         <span class="btn btn-timer-view btn-close-view" data-i18n="timerView.close">Закрити</span>
     </div>
 
+    <!-- Each tile can be selected: its value is then shown in the big digits above. -->
     <div class="timer-view-stats">
-        <div class="timer-view-stat">
+        <div class="timer-view-stat" data-stat="current" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
+            <div class="timer-view-stat-label" data-i18n="timerView.current">Поточний час виконання</div>
+            <div class="timer-view-stat-value clock timer"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
+        </div>
+        <div class="timer-view-stat" data-stat="aim" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.aim">Ціль</div>
             <div class="timer-view-stat-value clock time-aim"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
         </div>
-        <div class="timer-view-stat">
+        <div class="timer-view-stat" data-stat="timeLeft" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.timeLeft">Залишилось часу</div>
             <div class="timer-view-stat-value clock time-left"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
         </div>
-        <div class="timer-view-stat">
+        <div class="timer-view-stat" data-stat="percentLeft" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.percentLeft">Залишилось відсотків</div>
             <div class="timer-view-stat-value"><span class="percentage-left">0.00</span> %</div>
         </div>
-        <div class="timer-view-stat">
+        <div class="timer-view-stat" data-stat="percentDone" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.percentDone">Виконано</div>
             <div class="timer-view-stat-value"><span class="percentage">0.00</span> %</div>
         </div>
-        <div class="timer-view-stat">
+        <div class="timer-view-stat" data-stat="total" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.total">Всього витрачено</div>
             <div class="timer-view-stat-value clock time-total"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
             <div class="timer-view-stat-hint" data-i18n="timerView.totalHint">з урахуванням скидань таймера</div>
@@ -75,6 +86,7 @@
     .tpl-timer-view .timer-view {
         --tv-text: var(--app-card-text);
         --tv-veil: rgba(255, 255, 255, 0.35);
+        --tv-veil-strong: rgba(255, 255, 255, 0.6);
         --tv-hover: rgba(0, 0, 0, 0.12);
 
         position: relative;
@@ -89,6 +101,7 @@
     .tpl-timer-view .timer-view.on-dark {
         --tv-text: #fff;
         --tv-veil: rgba(0, 0, 0, 0.22);
+        --tv-veil-strong: rgba(0, 0, 0, 0.4);
         --tv-hover: rgba(255, 255, 255, 0.18);
     }
     /* Same idea as the active card's double outline: a ring while the time runs. */
@@ -136,8 +149,16 @@
         opacity: 0.85;
     }
 
+    .tpl-timer-view .timer-view-clock-label {
+        margin-top: 40px;
+        font-size: 15px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.85;
+    }
     .tpl-timer-view .timer-view-clock {
-        margin-top: 48px;
+        margin-top: 4px;
+        white-space: nowrap;
         font-family: monospace;
         font-size: clamp(64px, 11vw, 150px);
         line-height: 1;
@@ -174,18 +195,44 @@
         box-shadow: 0 0 5px black;
     }
 
+    /* Six tiles: one row on a wide window, two rows of three (or three of two)
+       on a narrower one — never a lone tile left on a row of its own. */
     .tpl-timer-view .timer-view-stats {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        grid-template-columns: repeat(6, 1fr);
         gap: 12px;
-        width: min(960px, 100%);
+        width: min(1140px, 100%);
         margin-top: 44px;
     }
+    @media (max-width: 1050px) {
+        .tpl-timer-view .timer-view-stats {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (max-width: 560px) {
+        .tpl-timer-view .timer-view-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
     .tpl-timer-view .timer-view-stat {
-        padding: 12px 14px;
+        padding: 10px 12px;
+        border: 2px solid transparent;
         border-radius: 8px;
         background-color: var(--tv-veil);
         text-align: center;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+    }
+    .tpl-timer-view .timer-view-stat:hover {
+        background-color: var(--tv-veil-strong);
+    }
+    .tpl-timer-view .timer-view-stat:focus-visible {
+        outline: 2px dashed var(--tv-text);
+        outline-offset: 2px;
+    }
+    .tpl-timer-view .timer-view-stat.selected {
+        border-color: var(--tv-text);
+        background-color: var(--tv-veil-strong);
     }
     .tpl-timer-view .timer-view-stat-label {
         font-size: 13px;

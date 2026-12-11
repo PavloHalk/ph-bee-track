@@ -16,6 +16,11 @@ import {
 // clocks, Start/Stop buttons and alarm overlay in step, exactly as it does for the card
 // and the header widget. Editing goes through the tasks page's own form, which comes
 // back here afterwards; archiving closes the page.
+//
+// The tiles under the buttons can be selected, and the big digits show the value of
+// the selected one — the elapsed time by default. The Timer only paints the tiles; the
+// big digits follow them through a MutationObserver, so the Timer needs no knowledge
+// of which tile is selected.
 export default class TplTimerView extends Tpl {
     #task = null;
     #timer = null;
@@ -35,7 +40,10 @@ export default class TplTimerView extends Tpl {
         this.#task = await Task.getById(taskId);
 
         this.#render();
+        this.#selectStat('current');
 
+        this.#listenStatSelect();
+        this.#observeStats();
         this.#listenBtnStart();
         this.#listenBtnStop();
         this.#listenBtnReset();
@@ -71,6 +79,63 @@ export default class TplTimerView extends Tpl {
         view.querySelector('.btn-stop').classList.toggle('disabled', !running);
         view.classList.toggle('active', running);
         view.querySelector('.btn-stop-alarm').classList.toggle('d-none', !(running && this.#timer.isAlarmActive()));
+    }
+
+    // Marks one tile as selected and shows its value in the big digits.
+    #selectStat(key) {
+        for (const tile of this.#view.querySelectorAll('.timer-view-stat')) {
+            const selected = tile.dataset.stat === key;
+            tile.classList.toggle('selected', selected);
+            tile.setAttribute('aria-pressed', String(selected));
+        }
+        this.#mirrorSelectedStat();
+    }
+
+    // Copies the selected tile's value (and its label) into the big digits.
+    #mirrorSelectedStat() {
+        const tile = this.#view.querySelector('.timer-view-stat.selected');
+        if (!tile) return;
+
+        const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+
+        const clock = this.#view.querySelector('.timer-view-clock');
+        const value = text(tile.querySelector('.timer-view-stat-value'));
+        if (clock.textContent !== value) clock.textContent = value;
+
+        const label = this.#view.querySelector('.timer-view-clock-label');
+        const caption = text(tile.querySelector('.timer-view-stat-label'));
+        if (label.textContent !== caption) label.textContent = caption;
+    }
+
+    #listenStatSelect() {
+        const stats = this.#view.querySelector('.timer-view-stats');
+
+        stats.addEventListener('click', (event) => {
+            const tile = event.target.closest('.timer-view-stat');
+            if (tile) this.#selectStat(tile.dataset.stat);
+        });
+
+        // The tiles act as buttons, so they also respond to Enter and Space.
+        stats.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            const tile = event.target.closest('.timer-view-stat');
+            if (!tile) return;
+
+            event.preventDefault();
+            this.#selectStat(tile.dataset.stat);
+        });
+    }
+
+    // Every repaint of the tiles — a timer tick, a reset, a language switch relabeling
+    // them — is mirrored into the big digits. Only the tiles are observed, so writing
+    // the big digits cannot trigger the observer again.
+    #observeStats() {
+        const observer = new MutationObserver(() => this.#mirrorSelectedStat());
+        observer.observe(this.#view.querySelector('.timer-view-stats'), {
+            subtree: true,
+            childList: true,
+            characterData: true,
+        });
     }
 
     #listenBtnStart() {

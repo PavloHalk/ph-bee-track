@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Закрити',
+        current: 'Поточний час виконання',
+        selectHint: 'Показати великими цифрами',
         aim: 'Ціль',
         timeLeft: 'Залишилось часу',
         percentLeft: 'Залишилось відсотків',

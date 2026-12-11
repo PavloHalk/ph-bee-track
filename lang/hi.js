@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'बंद करें',
+        current: 'वर्तमान व्यतीत समय',
+        selectHint: 'बड़े अंकों में दिखाएँ',
         aim: 'लक्ष्य',
         timeLeft: 'शेष समय',
         percentLeft: 'शेष प्रतिशत',

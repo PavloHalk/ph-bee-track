@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: '閉じる',
+        current: '現在の経過時間',
+        selectHint: '大きな数字で表示',
         aim: '目標',
         timeLeft: '残り時間',
         percentLeft: '残りの割合',

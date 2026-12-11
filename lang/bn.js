@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'বন্ধ করুন',
+        current: 'বর্তমান ব্যয়িত সময়',
+        selectHint: 'বড় অঙ্কে দেখান',
         aim: 'লক্ষ্য',
         timeLeft: 'বাকি সময়',
         percentLeft: 'বাকি শতাংশ',

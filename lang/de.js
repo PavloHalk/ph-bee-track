@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Schließen',
+        current: 'Aktuell erfasste Zeit',
+        selectHint: 'In großen Ziffern anzeigen',
         aim: 'Ziel',
         timeLeft: 'Verbleibende Zeit',
         percentLeft: 'Verbleibender Anteil',

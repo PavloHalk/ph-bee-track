@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Stäng',
+        current: 'Aktuell förbrukad tid',
+        selectHint: 'Visa med stora siffror',
         aim: 'Mål',
         timeLeft: 'Återstående tid',
         percentLeft: 'Återstående procent',

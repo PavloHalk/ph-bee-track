@@ -136,6 +136,8 @@ export default {
     },
     timerView: {
         close: 'Zavřít',
+        current: 'Aktuální strávený čas',
+        selectHint: 'Zobrazit velkými číslicemi',
         aim: 'Cíl',
         timeLeft: 'Zbývající čas',
         percentLeft: 'Zbývající procenta',
