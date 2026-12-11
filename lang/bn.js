@@ -80,6 +80,7 @@ export default {
             archive: 'কাজ আর্কাইভ করুন',
             edit: 'কাজ সম্পাদনা করুন',
             editTime: 'ব্যয়িত সময় সম্পাদনা করুন',
+            expand: 'টাইমার বড় করুন',
         },
         form: {
             createTitle: 'একটি নতুন কাজ তৈরি করা',
@@ -132,6 +133,15 @@ export default {
             message: 'টাইমার "{name}" কাজের জন্য সময় গণনা বন্ধ করেছে।',
         },
         exceeded: 'আপনি এই কাজের জন্য পরিকল্পিত সময় অতিক্রম করেছেন!',
+    },
+    timerView: {
+        close: 'বন্ধ করুন',
+        aim: 'লক্ষ্য',
+        timeLeft: 'বাকি সময়',
+        percentLeft: 'বাকি শতাংশ',
+        percentDone: 'সম্পন্ন',
+        total: 'মোট ব্যয়িত সময়',
+        totalHint: 'টাইমার রিসেট সহ',
     },
     stats: {
         title: 'পরিসংখ্যান',

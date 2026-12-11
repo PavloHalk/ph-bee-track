@@ -317,6 +317,83 @@ export function closeTimeEditor() {
     document.dispatchEvent(new CustomEvent('close-time-editor'));
 }
 
+// Opens the full-page timer of a task, and closes it back to the tasks page. Same
+// document-level event approach as the time editor above.
+export function openTimerView(taskId) {
+    document.dispatchEvent(new CustomEvent('open-timer-view', { detail: { taskId } }));
+}
+
+export function closeTimerView() {
+    document.dispatchEvent(new CustomEvent('close-timer-view'));
+}
+
+// Asks the tasks page to open its edit form for a task. returnToTimerView makes the
+// form go back to the task's full-page timer once it is saved or cancelled.
+export function openTaskEditor(taskId, returnToTimerView = false) {
+    document.dispatchEvent(new CustomEvent('open-task-editor', { detail: { taskId, returnToTimerView } }));
+}
+
+// Writes seconds into a clock made of .h / .m / .s spans; a missing clock is skipped.
+function paintClock(el, seconds, sign = '') {
+    if (!el) return;
+    const parts = secondsToParts(seconds);
+    el.querySelector('.h').innerText = sign + parts.h.toString();
+    el.querySelector('.m').innerText = parts.m.toString().padStart(2, '0');
+    el.querySelector('.s').innerText = parts.s.toString().padStart(2, '0');
+}
+
+// Paints every time-derived field a view of a task holds — only the ones present, so
+// the same call serves the task card, the full-page timer and the header widget:
+// .timer (elapsed since the last reset), .time-aim, .time-left (negative once the goal
+// is passed), .time-total (elapsed including resets), .percentage (done),
+// .percentage-left and .progress-fill (a bar whose width is the done share).
+export function paintTaskClocks(el, timeAim, timeElapsed, timeElapsedTotal = null) {
+    paintClock(el.querySelector('.timer'), timeElapsed);
+    paintClock(el.querySelector('.time-aim'), timeAim);
+    paintClock(
+        el.querySelector('.time-left'),
+        Math.abs(timeAim - timeElapsed),
+        timeElapsed > timeAim ? '-' : ''
+    );
+    if (timeElapsedTotal !== null) paintClock(el.querySelector('.time-total'), timeElapsedTotal);
+
+    const done = timeAim ? timeElapsed / timeAim * 100 : 0;
+    const left = timeAim ? (timeAim - timeElapsed) / timeAim * 100 : 0;
+
+    const percentage = el.querySelector('.percentage');
+    if (percentage) percentage.innerText = done.toFixed(2);
+
+    const percentageLeft = el.querySelector('.percentage-left');
+    if (percentageLeft) percentageLeft.innerText = left.toFixed(2);
+
+    const progress = el.querySelector('.progress-fill');
+    if (progress) progress.style.width = Math.min(100, Math.max(0, done)) + '%';
+}
+
+// Whether text on top of the given CSS color should be light rather than dark. The
+// color is resolved by the browser (named colors included) and judged by its relative
+// luminance; anything that cannot be parsed counts as light, i.e. dark text.
+export function needsLightText(color) {
+    const probe = document.createElement('span');
+    probe.style.color = color;
+    probe.style.display = 'none';
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+
+    const match = resolved.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) return false;
+
+    const [r, g, b] = match.slice(1, 4).map((value) => {
+        const c = Number(value) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+    // Below this the dark text (#212529) has less contrast than white does.
+    return luminance < 0.18;
+}
+
 export function notifyInfo(title, message) {
     notify(title, message, 'info');
 }

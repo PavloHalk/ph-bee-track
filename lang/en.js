@@ -80,6 +80,7 @@ export default {
             archive: 'Archive task',
             edit: 'Edit task',
             editTime: 'Edit tracked time',
+            expand: 'Expand the timer',
         },
         form: {
             createTitle: 'Creating a new task',
@@ -132,6 +133,15 @@ export default {
             message: 'The timer has stopped counting time for the task "{name}".',
         },
         exceeded: 'You have exceeded the time planned for this task!',
+    },
+    timerView: {
+        close: 'Close',
+        aim: 'Goal',
+        timeLeft: 'Time left',
+        percentLeft: 'Percent left',
+        percentDone: 'Completed',
+        total: 'Total time spent',
+        totalHint: 'including timer resets',
     },
     stats: {
         title: 'Statistics',

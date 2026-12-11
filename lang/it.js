@@ -80,6 +80,7 @@ export default {
             archive: 'Archivia attività',
             edit: 'Modifica attività',
             editTime: 'Modifica il tempo impiegato',
+            expand: 'Espandi il timer',
         },
         form: {
             createTitle: 'Creazione di una nuova attività',
@@ -132,6 +133,15 @@ export default {
             message: 'Il timer ha smesso di contare il tempo per l\'attività "{name}".',
         },
         exceeded: 'Hai superato il tempo previsto per questa attività!',
+    },
+    timerView: {
+        close: 'Chiudi',
+        aim: 'Obiettivo',
+        timeLeft: 'Tempo rimanente',
+        percentLeft: 'Percentuale rimanente',
+        percentDone: 'Completato',
+        total: 'Tempo totale impiegato',
+        totalHint: 'inclusi gli azzeramenti del timer',
     },
     stats: {
         title: 'Statistiche',

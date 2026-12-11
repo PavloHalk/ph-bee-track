@@ -1,7 +1,7 @@
 import Task from './models/Task.js';
 import Track from './models/Track.js';
 import {osNotify, playSound} from './pyapi.js';
-import {notifySuccess, secondsToParts, toSqlDateTime} from "./utils.js";
+import {notifySuccess, paintTaskClocks, secondsToParts, toSqlDateTime} from "./utils.js";
 import { t } from './i18n.js';
 
 export default class Timer {
@@ -135,6 +135,12 @@ export default class Timer {
         this.#renderHeader();
     }
 
+    // Whether the "goal exceeded" alarm is sounding right now, so a view opened while
+    // it does can show its own overlay too.
+    isAlarmActive() {
+        return !!this.#alarmInterval;
+    }
+
     // Silence the looping alarm sound and hide its overlay across every view.
     dismissAlarm() {
         if (this.#alarmInterval) {
@@ -193,7 +199,8 @@ export default class Timer {
     }
 
     // Build the list of DOM views mirroring the running task: the always-present header
-    // widget plus the task card on the tasks page (only while that page is mounted).
+    // widget, the task card on the tasks page (only while that page is mounted) and the
+    // task's full-page timer (only while it is open).
     #getViews() {
         const views = [];
 
@@ -203,18 +210,23 @@ export default class Timer {
         if (this.#task) {
             const card = document.querySelector('.task[data-task-id="' + this.#task.id + '"]');
             if (card) views.push(card);
+
+            const page = document.querySelector('.timer-view[data-task-id="' + this.#task.id + '"]');
+            if (page) views.push(page);
         }
 
         return views;
     }
 
-    // Toggle the Start/Stop buttons (and the card's active outline) in every view.
+    // Toggle the Start/Stop buttons (and the active marker) in every view.
     #syncButtons(running) {
         for (const view of this.#getViews()) {
             view.querySelector('.btn-start')?.classList.toggle('disabled', running);
             view.querySelector('.btn-stop')?.classList.toggle('disabled', !running);
-            // The active outline only exists on the task card.
-            if (view.classList.contains('task')) view.classList.toggle('active', running);
+            // The active marker only exists on the task card and the full-page timer.
+            if (view.classList.contains('task') || view.classList.contains('timer-view')) {
+                view.classList.toggle('active', running);
+            }
         }
     }
 
@@ -233,24 +245,10 @@ export default class Timer {
         this.#syncButtons(!!this.#interval);
     }
 
-    // Update the elapsed clock (and the card-only fields) across every view.
+    // Update the elapsed clock and every other time-derived field each view has.
     #renderClocks() {
         for (const view of this.#getViews()) {
-            this.#setClock(view.querySelector('.timer'), this.#task.timeElapsed);
-
-            const timeLeft = view.querySelector('.time-left');
-            if (timeLeft) {
-                const tLeft = secondsToParts(Math.abs(this.#task.timeAim - this.#task.timeElapsed));
-                const sign = this.#task.timeElapsed > this.#task.timeAim ? '-' : '';
-                timeLeft.querySelector('.h').innerText = sign + tLeft.h.toString();
-                timeLeft.querySelector('.m').innerText = tLeft.m.toString().padStart(2, '0');
-                timeLeft.querySelector('.s').innerText = tLeft.s.toString().padStart(2, '0');
-            }
-
-            const percentage = view.querySelector('.clock-percentage .percentage');
-            if (percentage) {
-                percentage.innerText = (this.#task.timeElapsed / this.#task.timeAim * 100).toFixed(2);
-            }
+            paintTaskClocks(view, this.#task.timeAim, this.#task.timeElapsed, this.#task.timeElapsedTotal);
         }
     }
 

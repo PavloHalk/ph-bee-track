@@ -80,6 +80,7 @@ export default {
             archive: 'Archivar tarea',
             edit: 'Editar tarea',
             editTime: 'Editar el tiempo dedicado',
+            expand: 'Ampliar el temporizador',
         },
         form: {
             createTitle: 'Creación de una nueva tarea',
@@ -132,6 +133,15 @@ export default {
             message: 'El temporizador ha dejado de contar el tiempo para la tarea "{name}".',
         },
         exceeded: '¡Has superado el tiempo planificado para esta tarea!',
+    },
+    timerView: {
+        close: 'Cerrar',
+        aim: 'Objetivo',
+        timeLeft: 'Tiempo restante',
+        percentLeft: 'Porcentaje restante',
+        percentDone: 'Completado',
+        total: 'Tiempo total dedicado',
+        totalHint: 'incluidos los reinicios del temporizador',
     },
     stats: {
         title: 'Estadísticas',

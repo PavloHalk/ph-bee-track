@@ -80,6 +80,7 @@ export default {
             archive: 'Aufgabe archivieren',
             edit: 'Aufgabe bearbeiten',
             editTime: 'Erfasste Zeit bearbeiten',
+            expand: 'Timer vergrößern',
         },
         form: {
             createTitle: 'Eine neue Aufgabe erstellen',
@@ -132,6 +133,15 @@ export default {
             message: 'Der Timer hat aufgehört, die Zeit für die Aufgabe "{name}" zu zählen.',
         },
         exceeded: 'Sie haben die für diese Aufgabe geplante Zeit überschritten!',
+    },
+    timerView: {
+        close: 'Schließen',
+        aim: 'Ziel',
+        timeLeft: 'Verbleibende Zeit',
+        percentLeft: 'Verbleibender Anteil',
+        percentDone: 'Erledigt',
+        total: 'Gesamte erfasste Zeit',
+        totalHint: 'einschließlich Timer-Zurücksetzungen',
     },
     stats: {
         title: 'Statistik',

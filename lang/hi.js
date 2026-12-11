@@ -80,6 +80,7 @@ export default {
             archive: 'कार्य संग्रहित करें',
             edit: 'कार्य संपादित करें',
             editTime: 'व्यतीत समय संपादित करें',
+            expand: 'टाइमर बड़ा करें',
         },
         form: {
             createTitle: 'एक नया कार्य बनाना',
@@ -132,6 +133,15 @@ export default {
             message: 'टाइमर ने कार्य "{name}" के लिए समय गिनना बंद कर दिया है।',
         },
         exceeded: 'आपने इस कार्य के लिए नियोजित समय पार कर लिया है!',
+    },
+    timerView: {
+        close: 'बंद करें',
+        aim: 'लक्ष्य',
+        timeLeft: 'शेष समय',
+        percentLeft: 'शेष प्रतिशत',
+        percentDone: 'पूरा हुआ',
+        total: 'कुल व्यतीत समय',
+        totalHint: 'टाइमर रीसेट सहित',
     },
     stats: {
         title: 'आँकड़े',

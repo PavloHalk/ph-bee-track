@@ -80,6 +80,7 @@ export default {
             archive: 'Görevi arşivle',
             edit: 'Görevi düzenle',
             editTime: 'Harcanan süreyi düzenle',
+            expand: 'Zamanlayıcıyı genişlet',
         },
         form: {
             createTitle: 'Yeni bir görev oluşturma',
@@ -132,6 +133,15 @@ export default {
             message: 'Zamanlayıcı "{name}" görevi için zamanı saymayı durdurdu.',
         },
         exceeded: 'Bu görev için planlanan süreyi aştınız!',
+    },
+    timerView: {
+        close: 'Kapat',
+        aim: 'Hedef',
+        timeLeft: 'Kalan süre',
+        percentLeft: 'Kalan yüzde',
+        percentDone: 'Tamamlanan',
+        total: 'Toplam harcanan süre',
+        totalHint: 'zamanlayıcı sıfırlamaları dahil',
     },
     stats: {
         title: 'İstatistikler',

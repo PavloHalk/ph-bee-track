@@ -80,6 +80,7 @@ export default {
             archive: 'Archivovat úkol',
             edit: 'Upravit úkol',
             editTime: 'Upravit strávený čas',
+            expand: 'Rozbalit časovač',
         },
         form: {
             createTitle: 'Vytvoření nového úkolu',
@@ -132,6 +133,15 @@ export default {
             message: 'Časovač přestal počítat čas pro úkol "{name}".',
         },
         exceeded: 'Překročili jste čas naplánovaný pro tento úkol!',
+    },
+    timerView: {
+        close: 'Zavřít',
+        aim: 'Cíl',
+        timeLeft: 'Zbývající čas',
+        percentLeft: 'Zbývající procenta',
+        percentDone: 'Splněno',
+        total: 'Celkem stráveno',
+        totalHint: 'včetně resetů časovače',
     },
     stats: {
         title: 'Statistika',

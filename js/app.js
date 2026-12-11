@@ -1,7 +1,7 @@
 import { executeSql, loadConfig } from './pyapi.js';
 import { initI18n, setLanguage, getLanguage, availableLanguages, t } from './i18n.js';
 import { initTheme, toggleTheme } from './theme.js';
-import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, showEditTime} from './tplFunctions.js';
+import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, showEditTime, showTimerView} from './tplFunctions.js';
 import User from './models/User.js';
 import Timer from './Timer.js';
 import { showAbout, notifyCritical, openTaskReport } from './utils.js';
@@ -107,6 +107,19 @@ document.addEventListener('open-time-editor', async (event) => {
     await showEditTime(Number(event.detail.taskId), timer);
 });
 document.addEventListener('close-time-editor', async () => {
+    const userId = document.querySelector('header .profile').dataset.userId;
+    if (!Number(userId)) return;
+    await showTasks(userId, timer);
+});
+// The full-page timer is opened from the title of a task card and closed back to the
+// tasks page — again through document-level events. The header buttons need nothing
+// extra: every other screen drops it like any other non-tasks view.
+document.addEventListener('open-timer-view', async (event) => {
+    const userId = document.querySelector('header .profile').dataset.userId;
+    if (!Number(userId)) return;
+    await showTimerView(Number(event.detail.taskId), timer);
+});
+document.addEventListener('close-timer-view', async () => {
     const userId = document.querySelector('header .profile').dataset.userId;
     if (!Number(userId)) return;
     await showTasks(userId, timer);

@@ -2,7 +2,7 @@
     <div class="task-template mx-5 mt-2 mb-5 p-2 d-none">
         <div class="btn-task-top btn-close-task p-1" title="Архівувати задачу" data-i18n-title="tasks.card.archive"></div>
         <div class="btn-task-top btn-edit-task p-1" title="Редагувати задачу" data-i18n-title="tasks.card.edit"></div>
-        <h5 class="h5 text-center task-title"></h5>
+        <h5 class="h5 text-center task-title" title="Розгорнути таймер" data-i18n-title="tasks.card.expand"></h5>
         <div class="task-description px-1"></div>
         <div class="timer text-center mt-2 mb-2">
             <span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span>
@@ -147,6 +147,13 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
         overflow-wrap: anywhere;
+    }
+    /* The title opens the task's full-page timer. */
+    .tpl-tasks .task:not(.new-task) .task-title {
+        cursor: pointer;
+    }
+    .tpl-tasks .task:not(.new-task) .task-title:hover {
+        text-decoration: underline;
     }
     .tpl-tasks .task-stats {
         font-size: 13px;

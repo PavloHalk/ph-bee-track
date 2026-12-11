@@ -80,6 +80,7 @@ export default {
             archive: 'Arkiver oppgave',
             edit: 'Rediger oppgave',
             editTime: 'Rediger registrert tid',
+            expand: 'Utvid tidtakeren',
         },
         form: {
             createTitle: 'Opprette en ny oppgave',
@@ -132,6 +133,15 @@ export default {
             message: 'Tidtakeren har sluttet å telle tid for oppgaven "{name}".',
         },
         exceeded: 'Du har overskredet tiden som var planlagt for denne oppgaven!',
+    },
+    timerView: {
+        close: 'Lukk',
+        aim: 'Mål',
+        timeLeft: 'Gjenstående tid',
+        percentLeft: 'Gjenstående prosent',
+        percentDone: 'Fullført',
+        total: 'Total tid brukt',
+        totalHint: 'inkludert nullstillinger av tidtakeren',
     },
     stats: {
         title: 'Statistikk',

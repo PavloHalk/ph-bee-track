@@ -80,6 +80,7 @@ export default {
             archive: 'Archiver la tâche',
             edit: 'Modifier la tâche',
             editTime: 'Modifier le temps passé',
+            expand: 'Agrandir le minuteur',
         },
         form: {
             createTitle: "Création d'une nouvelle tâche",
@@ -132,6 +133,15 @@ export default {
             message: 'Le minuteur a cessé de compter le temps pour la tâche "{name}".',
         },
         exceeded: 'Vous avez dépassé le temps prévu pour cette tâche !',
+    },
+    timerView: {
+        close: 'Fermer',
+        aim: 'Objectif',
+        timeLeft: 'Temps restant',
+        percentLeft: 'Pourcentage restant',
+        percentDone: 'Accompli',
+        total: 'Temps total passé',
+        totalHint: 'réinitialisations du minuteur comprises',
     },
     stats: {
         title: 'Statistiques',

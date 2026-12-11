@@ -1,6 +1,6 @@
 import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
-import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, secondsToParts, openTimeEditor, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
+import {notifyCritical, notifySuccess, showConfirm, validateRequiredLine, focusFirstInvalid, paintTaskClocks, openTimeEditor, openTimerView, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_AIM_HOURS} from '../utils.js';
 import { t } from '../i18n.js';
 
 export default class TplTasks extends Tpl {
@@ -9,6 +9,9 @@ export default class TplTasks extends Tpl {
     
     #tplEditTask = null;
     #tplTasks = null;
+    // Id of the task whose full-page timer the edit form returns to once it is saved
+    // or cancelled; null when the form was opened from the tasks page itself.
+    #returnToTimerViewId = null;
     
     static get htmlPath() {
         return 'tasks';
@@ -43,10 +46,15 @@ export default class TplTasks extends Tpl {
         this.#listenBtnEditTime();
         this.#listenBtnStopAlarm();
         this.#listenTaskTimeUpdated();
+
+        this.#listenTaskTitleClick();
+        this.#listenOpenTaskEditor();
+        this.#listenTaskArchived();
     }
     
     #listenBtnCreateTask() {
         this.getElement().querySelector('.new-task').addEventListener('click', () => {
+            this.#returnToTimerViewId = null;
             this.#tplTasks.classList.add('d-none')
             this.#tplEditTask.classList.remove('d-none');
 
@@ -111,6 +119,7 @@ export default class TplTasks extends Tpl {
         this.#tplEditTask.querySelector('.btn-create-task-cancel').addEventListener('click', () => {
             this.#tplTasks.classList.remove('d-none')
             this.#tplEditTask.classList.add('d-none');
+            this.#returnToTimerView();
         });
     }
 
@@ -203,7 +212,20 @@ export default class TplTasks extends Tpl {
             this.#tplEditTask.classList.add('d-none');
             this.#tasks = await Task.allForUser(userId);
             this.#renderTasks();
+
+            // The header widget keeps its own copy of the task it shows; let it adopt
+            // the new name and color.
+            this.#timer.syncTask(task);
+
+            this.#returnToTimerView();
         });
+    }
+
+    // Goes back to the full-page timer the edit form was opened from, if any.
+    #returnToTimerView() {
+        const taskId = this.#returnToTimerViewId;
+        this.#returnToTimerViewId = null;
+        if (taskId !== null) openTimerView(taskId);
     }
     
     #listenBtnTaskTrackStart() {
@@ -286,33 +308,51 @@ export default class TplTasks extends Tpl {
                 return;
             }
 
-            const task = await Task.getById(event.target.closest('.task').dataset.taskId);
-            
-            this.#tplTasks.classList.add('d-none');
-            this.#tplEditTask.classList.remove('d-none');
-            const title = this.#tplEditTask.querySelector('h4');
-            title.dataset.i18n = 'tasks.form.editTitle';
-            title.innerText = t('tasks.form.editTitle');
-            
-            const form = this.#tplEditTask.querySelector('form');
-            form.elements['id'].value = task.id;
-            form.elements['name'].value = task.taskName;
-            form.elements['description'].value = task.description;
-            form.elements['play-sound'].checked = !!task.playSound;
-            form.elements['time-aim-h'].value = Math.floor(task.timeAim / 3600);
-            form.elements['time-aim-m'].value = (task.timeAim - (Math.floor(task.timeAim / 3600) * 3600)) / 60;
-            
-            const click = new Event('click', { bubbles: true, cancelable: true });
-            // Highlight the swatch of the saved color; if there is none (legacy/
-            // non-standard data) or the selector is invalid — fall back to the first swatch.
-            let colorSample = null;
-            try {
-                colorSample = form.querySelector('.color-sample.color-' + task.color);
-            } catch {
-                colorSample = null;
-            }
-            (colorSample ?? form.querySelector('.color-sample')).dispatchEvent(click);
+            this.#returnToTimerViewId = null;
+            await this.#openEditForm(event.target.closest('.task').dataset.taskId);
         });
+    }
+
+    // The full-page timer has no form of its own: it asks for this one instead and
+    // gets it back once the form is closed. The running-task guard is the caller's.
+    #listenOpenTaskEditor() {
+        document.addEventListener('open-task-editor', async (event) => {
+            if (!this.getElement()?.isConnected) return;
+
+            const taskId = event.detail.taskId;
+            this.#returnToTimerViewId = event.detail.returnToTimerView ? taskId : null;
+            await this.#openEditForm(taskId);
+        });
+    }
+
+    // Shows the edit form filled with the saved task.
+    async #openEditForm(taskId) {
+        const task = await Task.getById(taskId);
+
+        this.#tplTasks.classList.add('d-none');
+        this.#tplEditTask.classList.remove('d-none');
+        const title = this.#tplEditTask.querySelector('h4');
+        title.dataset.i18n = 'tasks.form.editTitle';
+        title.innerText = t('tasks.form.editTitle');
+        
+        const form = this.#tplEditTask.querySelector('form');
+        form.elements['id'].value = task.id;
+        form.elements['name'].value = task.taskName;
+        form.elements['description'].value = task.description;
+        form.elements['play-sound'].checked = !!task.playSound;
+        form.elements['time-aim-h'].value = Math.floor(task.timeAim / 3600);
+        form.elements['time-aim-m'].value = (task.timeAim - (Math.floor(task.timeAim / 3600) * 3600)) / 60;
+        
+        const click = new Event('click', { bubbles: true, cancelable: true });
+        // Highlight the swatch of the saved color; if there is none (legacy/
+        // non-standard data) or the selector is invalid — fall back to the first swatch.
+        let colorSample = null;
+        try {
+            colorSample = form.querySelector('.color-sample.color-' + task.color);
+        } catch {
+            colorSample = null;
+        }
+        (colorSample ?? form.querySelector('.color-sample')).dispatchEvent(click);
     }
     
     #listenBtnEditTime() {
@@ -356,6 +396,26 @@ export default class TplTasks extends Tpl {
         });
     }
 
+    // The task title opens the task's full-page timer.
+    #listenTaskTitleClick() {
+        this.#tplTasks.addEventListener('click', (event) => {
+            if (!event.target.closest('.task-title')) return;
+
+            openTimerView(event.target.closest('.task').dataset.taskId);
+        });
+    }
+
+    // A task archived from its full-page timer disappears from this page as well.
+    #listenTaskArchived() {
+        document.addEventListener('task-archived', (event) => {
+            if (!this.getElement()?.isConnected) return;
+
+            const taskId = String(event.detail.taskId);
+            this.#tplTasks.querySelector('.task[data-task-id="' + taskId + '"]')?.remove();
+            this.#tasks = this.#tasks.filter((row) => String(row.id) !== taskId);
+        });
+    }
+
     #listenBtnStopAlarm() {
         this.#tplTasks.addEventListener('click', async (event) => {
             if (!event.target.closest('.btn-stop-alarm')) return;
@@ -395,24 +455,6 @@ export default class TplTasks extends Tpl {
     // Paints every time-derived field of one card: the goal, the elapsed clock, the
     // time left to the goal (negative once the goal is passed) and the percentage.
     #renderTaskClocks(taskEl, timeAim, timeElapsed) {
-        const aim = secondsToParts(timeAim);
-        const elapsed = secondsToParts(timeElapsed);
-        const diff = secondsToParts(Math.abs(timeAim - timeElapsed));
-        const sign = timeAim < timeElapsed ? '-' : '';
-
-        taskEl.querySelector('.time-aim .h').innerText = aim.h.toString();
-        taskEl.querySelector('.time-aim .m').innerText = aim.m.toString().padStart(2, '0');
-        taskEl.querySelector('.time-aim .s').innerText = aim.s.toString().padStart(2, '0');
-
-        taskEl.querySelector('.timer .h').innerText = elapsed.h.toString();
-        taskEl.querySelector('.timer .m').innerText = elapsed.m.toString().padStart(2, '0');
-        taskEl.querySelector('.timer .s').innerText = elapsed.s.toString().padStart(2, '0');
-
-        taskEl.querySelector('.time-left .h').innerText = sign + diff.h.toString();
-        taskEl.querySelector('.time-left .m').innerText = diff.m.toString().padStart(2, '0');
-        taskEl.querySelector('.time-left .s').innerText = diff.s.toString().padStart(2, '0');
-
-        taskEl.querySelector('.clock-percentage .percentage').innerText =
-            (timeElapsed / timeAim * 100).toFixed(2);
+        paintTaskClocks(taskEl, timeAim, timeElapsed);
     }
 }

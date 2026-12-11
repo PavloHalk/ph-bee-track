@@ -80,6 +80,7 @@ export default {
             archive: 'Archiwizuj zadanie',
             edit: 'Edytuj zadanie',
             editTime: 'Edytuj poświęcony czas',
+            expand: 'Rozwiń licznik',
         },
         form: {
             createTitle: 'Tworzenie nowego zadania',
@@ -132,6 +133,15 @@ export default {
             message: 'Licznik przestał liczyć czas dla zadania "{name}".',
         },
         exceeded: 'Przekroczyłeś czas zaplanowany na to zadanie!',
+    },
+    timerView: {
+        close: 'Zamknij',
+        aim: 'Cel',
+        timeLeft: 'Pozostały czas',
+        percentLeft: 'Pozostały procent',
+        percentDone: 'Wykonano',
+        total: 'Łącznie poświęcono',
+        totalHint: 'z uwzględnieniem resetów licznika',
     },
     stats: {
         title: 'Statystyki',

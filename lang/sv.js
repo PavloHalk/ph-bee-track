@@ -80,6 +80,7 @@ export default {
             archive: 'Arkivera uppgift',
             edit: 'Redigera uppgift',
             editTime: 'Redigera registrerad tid',
+            expand: 'Expandera timern',
         },
         form: {
             createTitle: 'Skapa en ny uppgift',
@@ -132,6 +133,15 @@ export default {
             message: 'Timern har slutat räkna tid för uppgiften "{name}".',
         },
         exceeded: 'Du har överskridit den tid som planerats för den här uppgiften!',
+    },
+    timerView: {
+        close: 'Stäng',
+        aim: 'Mål',
+        timeLeft: 'Återstående tid',
+        percentLeft: 'Återstående procent',
+        percentDone: 'Avklarat',
+        total: 'Total tid',
+        totalHint: 'inklusive återställningar av timern',
     },
     stats: {
         title: 'Statistik',

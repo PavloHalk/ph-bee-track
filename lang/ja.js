@@ -80,6 +80,7 @@ export default {
             archive: 'タスクをアーカイブ',
             edit: 'タスクを編集',
             editTime: '費やした時間を編集',
+            expand: 'タイマーを拡大',
         },
         form: {
             createTitle: '新しいタスクの作成',
@@ -132,6 +133,15 @@ export default {
             message: 'タイマーがタスク「{name}」の時間の計測を停止しました。',
         },
         exceeded: 'このタスクに予定された時間を超過しました！',
+    },
+    timerView: {
+        close: '閉じる',
+        aim: '目標',
+        timeLeft: '残り時間',
+        percentLeft: '残りの割合',
+        percentDone: '達成',
+        total: '合計時間',
+        totalHint: 'タイマーのリセット分を含む',
     },
     stats: {
         title: '統計',

@@ -4,6 +4,7 @@ import TplUserProfile from './tpls/TplUserProfile.js';
 import TplStatContainer from "./tpls/TplStatContainer.js";
 import TplTasks from './tpls/TplTasks.js';
 import TplEditTime from './tpls/TplEditTime.js';
+import TplTimerView from './tpls/TplTimerView.js';
 
 const app = document.getElementById('app');
 
@@ -70,6 +71,26 @@ export async function showEditTime(taskId, timer) {
     }
 
     const tpl = await TplEditTime.create(taskId, timer);
+    app.append(tpl.getElement());
+
+    document.querySelector('header .btn-stat').classList.remove('d-none');
+    document.querySelector('header .btn-tasks').classList.remove('d-none');
+}
+
+// The full-page timer of one task. It only hides the tasks page, so the cards keep
+// their timer state and the edit form there stays reachable from this page.
+export async function showTimerView(taskId, timer) {
+    const tpls = document.querySelectorAll('.tpl');
+
+    for (const tpl of tpls) {
+        if (tpl.classList.contains('tpl-tasks')) {
+            tpl.classList.add('d-none');
+        } else {
+            tpl.remove();
+        }
+    }
+
+    const tpl = await TplTimerView.create(taskId, timer);
     app.append(tpl.getElement());
 
     document.querySelector('header .btn-stat').classList.remove('d-none');

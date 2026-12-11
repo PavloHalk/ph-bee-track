@@ -80,6 +80,7 @@ export default {
             archive: 'Arquivar tarefa',
             edit: 'Editar tarefa',
             editTime: 'Editar o tempo gasto',
+            expand: 'Expandir o cronômetro',
         },
         form: {
             createTitle: 'Criação de uma nova tarefa',
@@ -132,6 +133,15 @@ export default {
             message: 'O cronômetro parou de contar o tempo para a tarefa "{name}".',
         },
         exceeded: 'Você excedeu o tempo planejado para esta tarefa!',
+    },
+    timerView: {
+        close: 'Fechar',
+        aim: 'Meta',
+        timeLeft: 'Tempo restante',
+        percentLeft: 'Porcentagem restante',
+        percentDone: 'Concluído',
+        total: 'Tempo total gasto',
+        totalHint: 'incluindo as redefinições do cronômetro',
     },
     stats: {
         title: 'Estatísticas',

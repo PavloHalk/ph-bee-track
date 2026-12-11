@@ -1,0 +1,223 @@
+<div class="timer-view">
+    <div class="timer-view-actions">
+        <span class="btn btn-sm btn-timer-view btn-archive-task" title="Архівувати задачу" data-i18n-title="tasks.card.archive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="4.5" rx="1" />
+                <path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5" />
+                <path d="M10 12.5h4" />
+            </svg>
+            <span data-i18n="tasks.card.archive">Архівувати задачу</span>
+        </span>
+        <span class="btn btn-sm btn-timer-view btn-edit-task" title="Редагувати задачу" data-i18n-title="tasks.card.edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z" />
+                <path d="M13.5 6.5l4 4" />
+            </svg>
+            <span data-i18n="tasks.card.edit">Редагувати задачу</span>
+        </span>
+    </div>
+
+    <h2 class="timer-view-title text-center"></h2>
+    <div class="timer-view-description text-center"></div>
+
+    <div class="timer timer-view-clock text-center">
+        <span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span>
+    </div>
+    <div class="timer-view-progress"><div class="progress-fill"></div></div>
+
+    <div class="timer-view-buttons text-center">
+        <span class="btn btn-success btn-start disabled" data-i18n="tasks.card.start">Старт</span>
+        <span class="btn btn-danger btn-stop disabled" data-i18n="tasks.card.stop">Стоп</span>
+        <span class="btn btn-timer-view btn-reset" data-i18n="tasks.card.reset">Скинути</span>
+        <span class="btn btn-timer-view btn-close-view" data-i18n="timerView.close">Закрити</span>
+    </div>
+
+    <div class="timer-view-stats">
+        <div class="timer-view-stat">
+            <div class="timer-view-stat-label" data-i18n="timerView.aim">Ціль</div>
+            <div class="timer-view-stat-value clock time-aim"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
+        </div>
+        <div class="timer-view-stat">
+            <div class="timer-view-stat-label" data-i18n="timerView.timeLeft">Залишилось часу</div>
+            <div class="timer-view-stat-value clock time-left"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
+        </div>
+        <div class="timer-view-stat">
+            <div class="timer-view-stat-label" data-i18n="timerView.percentLeft">Залишилось відсотків</div>
+            <div class="timer-view-stat-value"><span class="percentage-left">0.00</span> %</div>
+        </div>
+        <div class="timer-view-stat">
+            <div class="timer-view-stat-label" data-i18n="timerView.percentDone">Виконано</div>
+            <div class="timer-view-stat-value"><span class="percentage">0.00</span> %</div>
+        </div>
+        <div class="timer-view-stat">
+            <div class="timer-view-stat-label" data-i18n="timerView.total">Всього витрачено</div>
+            <div class="timer-view-stat-value clock time-total"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
+            <div class="timer-view-stat-hint" data-i18n="timerView.totalHint">з урахуванням скидань таймера</div>
+        </div>
+    </div>
+
+    <div class="btn-stop-alarm d-none">
+        <img src="./img/alarm.png" alt="Alarm" />
+        <p data-i18n="tasks.card.stopAlarm">Вимкнути сповіщення</p>
+    </div>
+</div>
+
+<style>
+    .tpl-timer-view {
+        display: flex;
+        min-height: 100%;
+    }
+    /* The page takes the task's color, so — like the cards — it looks the same in
+       every theme. Its text color is picked from the task color in JS instead
+       (.on-dark), because a whole page of dark text on a dark color is unreadable. */
+    .tpl-timer-view .timer-view {
+        --tv-text: var(--app-card-text);
+        --tv-veil: rgba(255, 255, 255, 0.35);
+        --tv-hover: rgba(0, 0, 0, 0.12);
+
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 24px 32px;
+        border-radius: 10px;
+        color: var(--tv-text);
+    }
+    .tpl-timer-view .timer-view.on-dark {
+        --tv-text: #fff;
+        --tv-veil: rgba(0, 0, 0, 0.22);
+        --tv-hover: rgba(255, 255, 255, 0.18);
+    }
+    /* Same idea as the active card's double outline: a ring while the time runs. */
+    .tpl-timer-view .timer-view.active {
+        outline: 4px double ghostwhite;
+        outline-offset: -8px;
+    }
+
+    .tpl-timer-view .timer-view-actions {
+        align-self: stretch;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .tpl-timer-view .btn-timer-view {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--tv-text);
+        border: 1px solid var(--tv-text);
+        background-color: transparent;
+    }
+    .tpl-timer-view .btn-timer-view:hover,
+    .tpl-timer-view .btn-timer-view:active {
+        color: var(--tv-text);
+        border-color: var(--tv-text);
+        background-color: var(--tv-hover);
+    }
+    .tpl-timer-view .btn-timer-view svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .tpl-timer-view .timer-view-title {
+        max-width: 900px;
+        margin: 16px 0 0;
+        font-size: 2.2rem;
+        overflow-wrap: anywhere;
+    }
+    .tpl-timer-view .timer-view-description {
+        max-width: 760px;
+        margin-top: 10px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        opacity: 0.85;
+    }
+
+    .tpl-timer-view .timer-view-clock {
+        margin-top: 48px;
+        font-family: monospace;
+        font-size: clamp(64px, 11vw, 150px);
+        line-height: 1;
+        letter-spacing: 0.02em;
+    }
+    .tpl-timer-view .timer-view-progress {
+        width: min(560px, 90%);
+        height: 8px;
+        margin-top: 18px;
+        border-radius: 4px;
+        background-color: var(--tv-veil);
+        overflow: hidden;
+    }
+    .tpl-timer-view .progress-fill {
+        width: 0;
+        height: 100%;
+        background-color: var(--tv-text);
+        transition: width 0.4s;
+    }
+
+    .tpl-timer-view .timer-view-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 28px;
+    }
+    .tpl-timer-view .timer-view-buttons .btn {
+        min-width: 110px;
+        justify-content: center;
+    }
+    .tpl-timer-view .timer-view-buttons .btn-success,
+    .tpl-timer-view .timer-view-buttons .btn-danger {
+        box-shadow: 0 0 5px black;
+    }
+
+    .tpl-timer-view .timer-view-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        width: min(960px, 100%);
+        margin-top: 44px;
+    }
+    .tpl-timer-view .timer-view-stat {
+        padding: 12px 14px;
+        border-radius: 8px;
+        background-color: var(--tv-veil);
+        text-align: center;
+    }
+    .tpl-timer-view .timer-view-stat-label {
+        font-size: 13px;
+        opacity: 0.85;
+    }
+    .tpl-timer-view .timer-view-stat-value {
+        margin-top: 4px;
+        font-family: monospace;
+        font-size: 24px;
+    }
+    .tpl-timer-view .timer-view-stat-hint {
+        font-size: 11px;
+        opacity: 0.75;
+    }
+
+    .tpl-timer-view .btn-stop-alarm {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(0, 0, 0, 0.6);
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .tpl-timer-view .btn-stop-alarm img {
+        width: 160px;
+    }
+    .tpl-timer-view .btn-stop-alarm p {
+        margin-top: 20px;
+        font-size: 28px;
+    }
+</style>

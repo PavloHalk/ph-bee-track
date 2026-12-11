@@ -80,6 +80,7 @@ export default {
             archive: '작업 보관',
             edit: '작업 편집',
             editTime: '소요 시간 편집',
+            expand: '타이머 펼치기',
         },
         form: {
             createTitle: '새 작업 만들기',
@@ -132,6 +133,15 @@ export default {
             message: '타이머가 작업 "{name}"의 시간 계산을 정지했습니다.',
         },
         exceeded: '이 작업에 계획된 시간을 초과했습니다!',
+    },
+    timerView: {
+        close: '닫기',
+        aim: '목표',
+        timeLeft: '남은 시간',
+        percentLeft: '남은 비율',
+        percentDone: '완료',
+        total: '총 소요 시간',
+        totalHint: '타이머 초기화 포함',
     },
     stats: {
         title: '통계',

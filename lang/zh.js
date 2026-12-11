@@ -80,6 +80,7 @@ export default {
             archive: '归档任务',
             edit: '编辑任务',
             editTime: '编辑已用时间',
+            expand: '展开计时器',
         },
         form: {
             createTitle: '创建新任务',
@@ -132,6 +133,15 @@ export default {
             message: '计时器已停止为任务“{name}”计时。',
         },
         exceeded: '您已超过为此任务计划的时间！',
+    },
+    timerView: {
+        close: '关闭',
+        aim: '目标',
+        timeLeft: '剩余时间',
+        percentLeft: '剩余百分比',
+        percentDone: '已完成',
+        total: '总用时',
+        totalHint: '包括计时器重置前的时间',
     },
     stats: {
         title: '统计',
