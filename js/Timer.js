@@ -57,8 +57,10 @@ export default class Timer {
         });
     }
 
+    // Returns a promise that settles once the final task/track writes have landed,
+    // for callers that must not touch the same rows before that (deleting tasks).
     stop() {
-        if (!this.#interval) return;
+        if (!this.#interval) return Promise.resolve();
 
         clearInterval(this.#interval);
         this.#interval = null;
@@ -85,7 +87,7 @@ export default class Timer {
 
         // Once the final writes have committed, let an open stats page refresh so
         // it shows the just-finalized data.
-        Promise.all([taskSaved, trackSaved]).then(() => {
+        return Promise.all([taskSaved, trackSaved]).then(() => {
             document.dispatchEvent(new CustomEvent('timer-stopped'));
         });
     }
@@ -125,12 +127,14 @@ export default class Timer {
     }
 
     // Stop timing and drop the task from the header entirely (logout / bee switch).
+    // Returns the promise of stop(), settling once the final writes have landed.
     clear() {
-        this.stop();
+        const saved = this.stop();
         this.#task = null;
         this.#taskNotified = false;
 
         document.querySelector('header .header-timer')?.classList.add('d-none');
+        return saved;
     }
 
     // Remove the task from the header if it is the one shown there (e.g. archived).

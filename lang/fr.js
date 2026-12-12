@@ -66,6 +66,27 @@ export default {
                 title: 'Abeille mise à jour',
                 message: 'Les données de votre abeille ont été mises à jour avec succès.',
             },
+            settings: {
+                language: "Langue de l'interface",
+                theme: "Thème",
+                themeLight: "Clair",
+                themeDark: "Sombre",
+                deleteArchived: "Supprimer les tâches archivées",
+                deleteAll: "Supprimer toutes les tâches",
+                confirmDeleteArchived: {
+                    title: "Supprimer les tâches archivées ?",
+                    text: "Toutes les tâches archivées de cette abeille seront supprimées définitivement, avec tout l'historique du temps suivi sur elles. Elles disparaîtront des statistiques, même avec l'option « Inclure les tâches archivées » activée. Les tâches actives restent inchangées. Cette action est irréversible.",
+                },
+                confirmDeleteAll: {
+                    title: "Supprimer toutes les tâches ?",
+                    text: "Toutes les tâches de cette abeille, actives comme archivées, seront supprimées définitivement, avec tout l'historique du temps suivi. Le minuteur en cours sera arrêté et les statistiques seront vides. L'abeille elle-même est conservée. Cette action est irréversible.",
+                },
+                nothingTitle: "Rien à supprimer",
+                nothingArchived: "Cette abeille n'a aucune tâche archivée.",
+                nothingAll: "Cette abeille n'a aucune tâche.",
+                deletedTitle: "Tâches supprimées",
+                deletedMessage: "Tâches supprimées : {count}.",
+            },
         },
     },
     tasks: {

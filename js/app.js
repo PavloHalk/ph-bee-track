@@ -32,6 +32,10 @@ langSelect.value = getLanguage();
 langSelect.addEventListener('change', async () => {
     await setLanguage(langSelect.value);
 });
+// The language can also be switched from the profile page; keep this selector in step.
+document.addEventListener('language-changed', () => {
+    langSelect.value = getLanguage();
+});
 
 document.querySelector('footer .app-version').textContent = APP_VERSION;
 
@@ -81,7 +85,7 @@ if (!checkUsers[0].users_count) {
 }
 
 document.querySelector('header .profile').addEventListener('click', async () => {
-    await showUserProfile();
+    await showUserProfile(timer);
 });
 
 document.querySelector('header .btn-stat').addEventListener('click', async () => {

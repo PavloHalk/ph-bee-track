@@ -66,6 +66,27 @@ export default {
                 title: 'Biene aktualisiert',
                 message: 'Die Daten Ihrer Biene wurden erfolgreich aktualisiert.',
             },
+            settings: {
+                language: "Sprache der Oberfläche",
+                theme: "Design",
+                themeLight: "Hell",
+                themeDark: "Dunkel",
+                deleteArchived: "Archivierte Aufgaben löschen",
+                deleteAll: "Alle Aufgaben löschen",
+                confirmDeleteArchived: {
+                    title: "Archivierte Aufgaben löschen?",
+                    text: "Alle archivierten Aufgaben dieser Biene werden endgültig gelöscht, zusammen mit dem gesamten Verlauf der dafür erfassten Zeit. Sie verschwinden aus der Statistik, auch wenn die Option „Archivierte Aufgaben einbeziehen“ aktiviert ist. Aktive Aufgaben bleiben unverändert. Dies kann nicht rückgängig gemacht werden.",
+                },
+                confirmDeleteAll: {
+                    title: "Alle Aufgaben löschen?",
+                    text: "Alle Aufgaben dieser Biene, aktive wie archivierte, werden endgültig gelöscht, zusammen mit dem gesamten Verlauf der erfassten Zeit. Ein laufender Timer wird gestoppt und die Statistik wird leer. Die Biene selbst bleibt erhalten. Dies kann nicht rückgängig gemacht werden.",
+                },
+                nothingTitle: "Nichts zu löschen",
+                nothingArchived: "Diese Biene hat keine archivierten Aufgaben.",
+                nothingAll: "Diese Biene hat keine Aufgaben.",
+                deletedTitle: "Aufgaben gelöscht",
+                deletedMessage: "Gelöschte Aufgaben: {count}.",
+            },
         },
     },
     tasks: {

@@ -66,6 +66,27 @@ export default {
                 title: '蜜蜂已更新',
                 message: '您的蜜蜂信息已成功更新。',
             },
+            settings: {
+                language: "界面语言",
+                theme: "主题",
+                themeLight: "浅色",
+                themeDark: "深色",
+                deleteArchived: "删除已归档任务",
+                deleteAll: "删除所有任务",
+                confirmDeleteArchived: {
+                    title: "删除已归档任务？",
+                    text: "这只小蜜蜂的所有已归档任务都将被永久删除，连同在这些任务上记录的全部时间历史。即使开启了“包含已归档的任务”选项，它们也不会再出现在统计中。进行中的任务保持不变。此操作无法撤销。",
+                },
+                confirmDeleteAll: {
+                    title: "删除所有任务？",
+                    text: "这只小蜜蜂的所有任务（包括进行中的和已归档的）都将被永久删除，连同全部已记录的时间历史。正在运行的计时器将被停止，统计将变为空白。小蜜蜂本身会保留。此操作无法撤销。",
+                },
+                nothingTitle: "没有可删除的内容",
+                nothingArchived: "这只小蜜蜂没有已归档的任务。",
+                nothingAll: "这只小蜜蜂没有任何任务。",
+                deletedTitle: "任务已删除",
+                deletedMessage: "已删除任务数：{count}。",
+            },
         },
     },
     tasks: {

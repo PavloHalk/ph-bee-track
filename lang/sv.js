@@ -66,6 +66,27 @@ export default {
                 title: 'Bi uppdaterat',
                 message: 'Uppgifterna om ditt bi har uppdaterats.',
             },
+            settings: {
+                language: "Gränssnittsspråk",
+                theme: "Tema",
+                themeLight: "Ljust",
+                themeDark: "Mörkt",
+                deleteArchived: "Radera arkiverade uppgifter",
+                deleteAll: "Radera alla uppgifter",
+                confirmDeleteArchived: {
+                    title: "Radera arkiverade uppgifter?",
+                    text: "Alla arkiverade uppgifter för det här biet raderas permanent, tillsammans med hela historiken över tid som registrerats för dem. De försvinner ur statistiken, även när alternativet \"Inkludera arkiverade uppgifter\" är på. Aktiva uppgifter förblir oförändrade. Detta kan inte ångras.",
+                },
+                confirmDeleteAll: {
+                    title: "Radera alla uppgifter?",
+                    text: "Alla uppgifter för det här biet, både aktiva och arkiverade, raderas permanent, tillsammans med hela historiken över registrerad tid. En timer som är igång stoppas och statistiken blir tom. Själva biet finns kvar. Detta kan inte ångras.",
+                },
+                nothingTitle: "Inget att radera",
+                nothingArchived: "Det här biet har inga arkiverade uppgifter.",
+                nothingAll: "Det här biet har inga uppgifter.",
+                deletedTitle: "Uppgifter raderade",
+                deletedMessage: "Raderade uppgifter: {count}.",
+            },
         },
     },
     tasks: {

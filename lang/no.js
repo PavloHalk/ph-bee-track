@@ -66,6 +66,27 @@ export default {
                 title: 'Bie oppdatert',
                 message: 'Opplysningene om bien din er oppdatert.',
             },
+            settings: {
+                language: "Grensesnittspråk",
+                theme: "Tema",
+                themeLight: "Lyst",
+                themeDark: "Mørkt",
+                deleteArchived: "Slett arkiverte oppgaver",
+                deleteAll: "Slett alle oppgaver",
+                confirmDeleteArchived: {
+                    title: "Slette arkiverte oppgaver?",
+                    text: "Alle arkiverte oppgaver for denne bien slettes permanent, sammen med hele historikken over tid registrert på dem. De forsvinner fra statistikken, også når alternativet \"Inkluder arkiverte oppgaver\" er på. Aktive oppgaver forblir uendret. Dette kan ikke angres.",
+                },
+                confirmDeleteAll: {
+                    title: "Slette alle oppgaver?",
+                    text: "Alle oppgaver for denne bien, både aktive og arkiverte, slettes permanent, sammen med hele historikken over registrert tid. En tidtaker som går, stoppes, og statistikken blir tom. Selve bien blir værende. Dette kan ikke angres.",
+                },
+                nothingTitle: "Ingenting å slette",
+                nothingArchived: "Denne bien har ingen arkiverte oppgaver.",
+                nothingAll: "Denne bien har ingen oppgaver.",
+                deletedTitle: "Oppgaver slettet",
+                deletedMessage: "Slettede oppgaver: {count}.",
+            },
         },
     },
     tasks: {

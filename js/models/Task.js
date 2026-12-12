@@ -59,6 +59,30 @@ export default class Task extends Model {
         await executeSql(`UPDATE tasks SET is_deleted=1 WHERE id=?`, [this.id]);
     }
 
+    // How many tasks a bee has: only the archived ones, or all of them.
+    static async countForUser(userId, archivedOnly = false) {
+        const archivedFilter = archivedOnly ? ' AND is_deleted=1' : '';
+        const result = await executeSql(
+            `SELECT COUNT(*) AS tasks_count FROM tasks WHERE user_id=?${archivedFilter}`,
+            [userId]
+        );
+        return Number(result[0].tasks_count);
+    }
+
+    // Permanently deletes a bee's tasks (only the archived ones, or all of them)
+    // together with their tracks. The tracks go first, while the subquery can still
+    // find their tasks; otherwise they would linger as orphans that the statistics
+    // (which LEFT JOIN tasks) would keep counting.
+    static async deleteForUser(userId, archivedOnly = false) {
+        const archivedFilter = archivedOnly ? ' AND is_deleted=1' : '';
+
+        await executeSql(
+            `DELETE FROM tracks WHERE task_id IN (SELECT id FROM tasks WHERE user_id=?${archivedFilter})`,
+            [userId]
+        );
+        await executeSql(`DELETE FROM tasks WHERE user_id=?${archivedFilter}`, [userId]);
+    }
+
     static #fillTask(result) {
         if (Array.isArray(result) && result.length) {
             const task = new Task();

@@ -66,6 +66,27 @@ export default {
                 title: 'Abelhinha atualizada',
                 message: 'Os dados da sua abelhinha foram atualizados com sucesso.',
             },
+            settings: {
+                language: "Idioma da interface",
+                theme: "Tema",
+                themeLight: "Claro",
+                themeDark: "Escuro",
+                deleteArchived: "Excluir tarefas arquivadas",
+                deleteAll: "Excluir todas as tarefas",
+                confirmDeleteArchived: {
+                    title: "Excluir as tarefas arquivadas?",
+                    text: "Todas as tarefas arquivadas desta abelha serão excluídas permanentemente, junto com todo o histórico do tempo registrado nelas. Elas sumirão das estatísticas, mesmo com a opção \"Incluir tarefas arquivadas\" ativada. As tarefas ativas continuam como estão. Esta ação não pode ser desfeita.",
+                },
+                confirmDeleteAll: {
+                    title: "Excluir todas as tarefas?",
+                    text: "Todas as tarefas desta abelha, ativas e arquivadas, serão excluídas permanentemente, junto com todo o histórico do tempo registrado. O cronômetro em andamento será parado e as estatísticas ficarão vazias. A abelha em si é mantida. Esta ação não pode ser desfeita.",
+                },
+                nothingTitle: "Nada para excluir",
+                nothingArchived: "Esta abelha não tem tarefas arquivadas.",
+                nothingAll: "Esta abelha não tem tarefas.",
+                deletedTitle: "Tarefas excluídas",
+                deletedMessage: "Tarefas excluídas: {count}.",
+            },
         },
     },
     tasks: {

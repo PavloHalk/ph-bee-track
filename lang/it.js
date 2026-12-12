@@ -66,6 +66,27 @@ export default {
                 title: 'Apetta aggiornata',
                 message: 'I dati della tua apetta sono stati aggiornati con successo.',
             },
+            settings: {
+                language: "Lingua dell'interfaccia",
+                theme: "Tema",
+                themeLight: "Chiaro",
+                themeDark: "Scuro",
+                deleteArchived: "Elimina attività archiviate",
+                deleteAll: "Elimina tutte le attività",
+                confirmDeleteArchived: {
+                    title: "Eliminare le attività archiviate?",
+                    text: "Tutte le attività archiviate di quest'ape verranno eliminate definitivamente, insieme all'intera cronologia del tempo registrato su di esse. Scompariranno dalle statistiche, anche con l'opzione «Includi le attività archiviate» attiva. Le attività attive restano invariate. L'operazione non può essere annullata.",
+                },
+                confirmDeleteAll: {
+                    title: "Eliminare tutte le attività?",
+                    text: "Tutte le attività di quest'ape, sia attive che archiviate, verranno eliminate definitivamente, insieme all'intera cronologia del tempo registrato. Il timer in corso verrà fermato e le statistiche saranno vuote. L'ape stessa resta. L'operazione non può essere annullata.",
+                },
+                nothingTitle: "Niente da eliminare",
+                nothingArchived: "Quest'ape non ha attività archiviate.",
+                nothingAll: "Quest'ape non ha attività.",
+                deletedTitle: "Attività eliminate",
+                deletedMessage: "Attività eliminate: {count}.",
+            },
         },
     },
     tasks: {

@@ -19,7 +19,7 @@ export async function showSelectUser() {
     app.append(tpl.getElement());
 }
 
-export async function showUserProfile() {
+export async function showUserProfile(timer) {
     const tpls = document.querySelectorAll('.tpl');
 
     for (const tpl of tpls) {
@@ -30,7 +30,7 @@ export async function showUserProfile() {
         }
     }
 
-    const tpl = await TplUserProfile.create();
+    const tpl = await TplUserProfile.create(timer);
     app.append(tpl.getElement());
 
     document.querySelector('header .btn-stat').classList.remove('d-none');

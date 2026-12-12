@@ -26,4 +26,36 @@
             <span class="btn btn-outline-primary btn-cancel mb-2" data-i18n="user.profile.cancel">Скасувати</span>
         </div>
     </div>
+
+    <hr>
+
+    <!-- The same language and theme settings as in the footer and the header. -->
+    <div class="row mx-0 mb-2 align-items-center">
+        <div class="col col-3">
+            <label for="profile-lang" data-i18n="user.profile.settings.language">Мова інтерфейсу</label>
+        </div>
+        <div class="col col-9">
+            <select id="profile-lang" name="lang" class="form-select form-select-sm"></select>
+        </div>
+    </div>
+    <div class="row mx-0 mb-2 align-items-center">
+        <div class="col col-3">
+            <label for="profile-theme" data-i18n="user.profile.settings.theme">Тема</label>
+        </div>
+        <div class="col col-9">
+            <select id="profile-theme" name="theme" class="form-select form-select-sm">
+                <option value="default_light" data-i18n="user.profile.settings.themeLight">Світла</option>
+                <option value="default_dark" data-i18n="user.profile.settings.themeDark">Темна</option>
+            </select>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row mx-0">
+        <div class="col col-12 text-center">
+            <span class="btn btn-outline-danger btn-delete-archived mb-2" data-i18n="user.profile.settings.deleteArchived">Видалити архівовані задачі</span>
+            <span class="btn btn-danger btn-delete-all mb-2" data-i18n="user.profile.settings.deleteAll">Видалити всі задачі</span>
+        </div>
+    </div>
 </form>

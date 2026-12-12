@@ -66,6 +66,27 @@ export default {
                 title: 'Bee updated',
                 message: 'Your bee details have been successfully updated.',
             },
+            settings: {
+                language: "Interface language",
+                theme: "Theme",
+                themeLight: "Light",
+                themeDark: "Dark",
+                deleteArchived: "Delete archived tasks",
+                deleteAll: "Delete all tasks",
+                confirmDeleteArchived: {
+                    title: "Delete archived tasks?",
+                    text: "All archived tasks of this bee will be deleted permanently, together with the whole history of time tracked on them. They will disappear from the statistics, even with the \"Include archived tasks\" option enabled. Active tasks stay as they are. This cannot be undone.",
+                },
+                confirmDeleteAll: {
+                    title: "Delete all tasks?",
+                    text: "All tasks of this bee, both active and archived, will be deleted permanently, together with the whole history of tracked time. A running timer will be stopped and the statistics will become empty. The bee itself stays. This cannot be undone.",
+                },
+                nothingTitle: "Nothing to delete",
+                nothingArchived: "This bee has no archived tasks.",
+                nothingAll: "This bee has no tasks.",
+                deletedTitle: "Tasks deleted",
+                deletedMessage: "Tasks deleted: {count}.",
+            },
         },
     },
     tasks: {

@@ -66,6 +66,27 @@ export default {
                 title: 'Abejita actualizada',
                 message: 'Los datos de tu abejita se han actualizado correctamente.',
             },
+            settings: {
+                language: "Idioma de la interfaz",
+                theme: "Tema",
+                themeLight: "Claro",
+                themeDark: "Oscuro",
+                deleteArchived: "Eliminar tareas archivadas",
+                deleteAll: "Eliminar todas las tareas",
+                confirmDeleteArchived: {
+                    title: "¿Eliminar las tareas archivadas?",
+                    text: "Todas las tareas archivadas de esta abeja se eliminarán para siempre, junto con todo el historial del tiempo registrado en ellas. Desaparecerán de las estadísticas, incluso con la opción «Incluir tareas archivadas» activada. Las tareas activas no cambian. Esta acción no se puede deshacer.",
+                },
+                confirmDeleteAll: {
+                    title: "¿Eliminar todas las tareas?",
+                    text: "Todas las tareas de esta abeja, tanto activas como archivadas, se eliminarán para siempre, junto con todo el historial del tiempo registrado. El temporizador en marcha se detendrá y las estadísticas quedarán vacías. La abeja en sí se conserva. Esta acción no se puede deshacer.",
+                },
+                nothingTitle: "No hay nada que eliminar",
+                nothingArchived: "Esta abeja no tiene tareas archivadas.",
+                nothingAll: "Esta abeja no tiene tareas.",
+                deletedTitle: "Tareas eliminadas",
+                deletedMessage: "Tareas eliminadas: {count}.",
+            },
         },
     },
     tasks: {

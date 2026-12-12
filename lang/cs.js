@@ -66,6 +66,27 @@ export default {
                 title: 'Včelka aktualizována',
                 message: 'Údaje vaší včelky byly úspěšně aktualizovány.',
             },
+            settings: {
+                language: "Jazyk rozhraní",
+                theme: "Motiv",
+                themeLight: "Světlý",
+                themeDark: "Tmavý",
+                deleteArchived: "Smazat archivované úkoly",
+                deleteAll: "Smazat všechny úkoly",
+                confirmDeleteArchived: {
+                    title: "Smazat archivované úkoly?",
+                    text: "Všechny archivované úkoly této včelky budou trvale smazány spolu s celou historií času, který na nich byl naměřen. Zmizí ze statistik, i když je zapnutá volba „Zahrnout archivované úkoly“. Aktivní úkoly zůstanou beze změny. Tuto akci nelze vrátit zpět.",
+                },
+                confirmDeleteAll: {
+                    title: "Smazat všechny úkoly?",
+                    text: "Všechny úkoly této včelky, aktivní i archivované, budou trvale smazány spolu s celou historií naměřeného času. Běžící časovač se zastaví a statistiky budou prázdné. Samotná včelka zůstane. Tuto akci nelze vrátit zpět.",
+                },
+                nothingTitle: "Není co mazat",
+                nothingArchived: "Tato včelka nemá žádné archivované úkoly.",
+                nothingAll: "Tato včelka nemá žádné úkoly.",
+                deletedTitle: "Úkoly smazány",
+                deletedMessage: "Smazáno úkolů: {count}.",
+            },
         },
     },
     tasks: {

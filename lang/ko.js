@@ -66,6 +66,27 @@ export default {
                 title: '꿀벌 업데이트됨',
                 message: '꿀벌 정보가 성공적으로 업데이트되었습니다.',
             },
+            settings: {
+                language: "인터페이스 언어",
+                theme: "테마",
+                themeLight: "라이트",
+                themeDark: "다크",
+                deleteArchived: "보관된 작업 삭제",
+                deleteAll: "모든 작업 삭제",
+                confirmDeleteArchived: {
+                    title: "보관된 작업을 삭제할까요?",
+                    text: "이 꿀벌의 보관된 작업이 모두, 기록된 시간 기록 전체와 함께 영구히 삭제됩니다. \"보관된 작업 포함\" 옵션을 켜도 통계에 더 이상 나타나지 않습니다. 진행 중인 작업은 그대로 유지됩니다. 이 작업은 되돌릴 수 없습니다.",
+                },
+                confirmDeleteAll: {
+                    title: "모든 작업을 삭제할까요?",
+                    text: "이 꿀벌의 모든 작업(진행 중인 작업과 보관된 작업 모두)이 기록된 시간 기록 전체와 함께 영구히 삭제됩니다. 실행 중인 타이머는 중지되고 통계는 비게 됩니다. 꿀벌 자체는 남습니다. 이 작업은 되돌릴 수 없습니다.",
+                },
+                nothingTitle: "삭제할 항목이 없습니다",
+                nothingArchived: "이 꿀벌에게는 보관된 작업이 없습니다.",
+                nothingAll: "이 꿀벌에게는 작업이 없습니다.",
+                deletedTitle: "작업 삭제됨",
+                deletedMessage: "삭제된 작업 수: {count}",
+            },
         },
     },
     tasks: {

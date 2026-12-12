@@ -66,6 +66,27 @@ export default {
                 title: 'Pszczółka zaktualizowana',
                 message: 'Dane Twojej pszczółki zostały pomyślnie zaktualizowane.',
             },
+            settings: {
+                language: "Język interfejsu",
+                theme: "Motyw",
+                themeLight: "Jasny",
+                themeDark: "Ciemny",
+                deleteArchived: "Usuń zarchiwizowane zadania",
+                deleteAll: "Usuń wszystkie zadania",
+                confirmDeleteArchived: {
+                    title: "Usunąć zarchiwizowane zadania?",
+                    text: "Wszystkie zarchiwizowane zadania tej pszczółki zostaną trwale usunięte wraz z całą historią zarejestrowanego w nich czasu. Znikną ze statystyk, nawet przy włączonej opcji „Uwzględnij zarchiwizowane zadania”. Aktywne zadania pozostaną bez zmian. Tej operacji nie można cofnąć.",
+                },
+                confirmDeleteAll: {
+                    title: "Usunąć wszystkie zadania?",
+                    text: "Wszystkie zadania tej pszczółki — zarówno aktywne, jak i zarchiwizowane — zostaną trwale usunięte wraz z całą historią zarejestrowanego czasu. Działający timer zostanie zatrzymany, a statystyki staną się puste. Sama pszczółka pozostanie. Tej operacji nie można cofnąć.",
+                },
+                nothingTitle: "Nie ma czego usuwać",
+                nothingArchived: "Ta pszczółka nie ma zarchiwizowanych zadań.",
+                nothingAll: "Ta pszczółka nie ma żadnych zadań.",
+                deletedTitle: "Zadania usunięte",
+                deletedMessage: "Usunięto zadań: {count}.",
+            },
         },
     },
     tasks: {

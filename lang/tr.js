@@ -66,6 +66,27 @@ export default {
                 title: 'Arıcık güncellendi',
                 message: 'Arıcığınızın bilgileri başarıyla güncellendi.',
             },
+            settings: {
+                language: "Arayüz dili",
+                theme: "Tema",
+                themeLight: "Açık",
+                themeDark: "Koyu",
+                deleteArchived: "Arşivlenmiş görevleri sil",
+                deleteAll: "Tüm görevleri sil",
+                confirmDeleteArchived: {
+                    title: "Arşivlenmiş görevler silinsin mi?",
+                    text: "Bu arının arşivlenmiş tüm görevleri, üzerlerinde izlenen sürenin tüm geçmişiyle birlikte kalıcı olarak silinecek. \"Arşivlenen görevleri dahil et\" seçeneği açık olsa bile istatistiklerden kaybolacaklar. Etkin görevler olduğu gibi kalır. Bu işlem geri alınamaz.",
+                },
+                confirmDeleteAll: {
+                    title: "Tüm görevler silinsin mi?",
+                    text: "Bu arının etkin ve arşivlenmiş tüm görevleri, izlenen sürenin tüm geçmişiyle birlikte kalıcı olarak silinecek. Çalışan zamanlayıcı durdurulacak ve istatistikler boşalacak. Arının kendisi kalır. Bu işlem geri alınamaz.",
+                },
+                nothingTitle: "Silinecek bir şey yok",
+                nothingArchived: "Bu arının arşivlenmiş görevi yok.",
+                nothingAll: "Bu arının hiç görevi yok.",
+                deletedTitle: "Görevler silindi",
+                deletedMessage: "Silinen görev sayısı: {count}.",
+            },
         },
     },
     tasks: {
