@@ -2,7 +2,7 @@
   "releases": [
     {
       "version": "1.3.0",
-      "date": "2026-12-12",
+      "date": "2026-12-16",
       "changes": [
         "Added a full-page timer, opened by clicking a task title: a big clock in the task's color with Start/Stop/Reset, editing and archiving, and the goal, time and percent left and total time spent.",
         "Fixed task cards in dark colors: their text, icons and Reset button are now light, so they stay readable.",
