@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Återstående tid',
         percentLeft: 'Återstående procent',
         percentDone: 'Avklarat',
+        today: 'Tid i dag',
+        todayHint: 'sedan 00:00, inklusive återställningar',
         total: 'Total tid',
         totalHint: 'inklusive återställningar av timern',
     },

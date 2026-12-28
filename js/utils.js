@@ -130,6 +130,16 @@ export function secondsPerDayOfYear(records, year) {
     return result;
 }
 
+// Seconds of the given records that fall inside [from, to) — a record crossing either
+// boundary counts only with its inner part.
+export function secondsWithin(records, from, to) {
+    return records.reduce((acc, rec) => {
+        const start = Math.max(fromSqlDateTime(rec.started_at).getTime(), from.getTime());
+        const stop = Math.min(fromSqlDateTime(rec.stopped_at).getTime(), to.getTime());
+        return acc + Math.max(0, stop - start) / 1000;
+    }, 0);
+}
+
 // Distributes tracked time of the given records across weekdays (Mon..Sun) and
 // hours of day (0..23), over the entire span of each track (no year/period limit).
 // Tracks are stored in UTC but displayed in local time, so each track is walked
@@ -334,7 +344,7 @@ export function openTaskEditor(taskId, returnToTimerView = false) {
 }
 
 // Writes seconds into a clock made of .h / .m / .s spans; a missing clock is skipped.
-function paintClock(el, seconds, sign = '') {
+export function paintClock(el, seconds, sign = '') {
     if (!el) return;
     const parts = secondsToParts(seconds);
     el.querySelector('.h').innerText = sign + parts.h.toString();

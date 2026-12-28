@@ -1,5 +1,6 @@
 import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
+import Track from '../models/Track.js';
 import { t } from '../i18n.js';
 import {
     closeTimerView,
@@ -7,7 +8,9 @@ import {
     notifyCritical,
     notifySuccess,
     openTaskEditor,
+    paintClock,
     paintTaskClocks,
+    secondsWithin,
     showConfirm,
 } from '../utils.js';
 
@@ -22,13 +25,19 @@ import {
 // big digits follow them through a MutationObserver, so the Timer needs no knowledge
 // of which tile is selected.
 //
+// "Spent today" is the one tile the Timer does not paint: the task's counters know
+// nothing about days, so it is summed up here from the task's records since midnight.
+//
 // The big digits are sized to the window: as wide as the CSS allows, and then shrunk
 // just enough for the whole page to fit the height without a scrollbar.
 
 // The big digits never get smaller than this, even if the page then has to scroll.
 const MIN_CLOCK_SIZE = 64;
+
 export default class TplTimerView extends Tpl {
     #task = null;
+    // Stored records reaching into today; null until they are loaded.
+    #todayRecords = null;
     #timer = null;
     #view = null;
 
@@ -56,6 +65,7 @@ export default class TplTimerView extends Tpl {
         this.#listenNotifyToggle();
         this.#listenStatSelect();
         this.#observeStats();
+        this.#trackToday();
 
         this.#fitClock();
         this.#observeWindowSize();
@@ -218,6 +228,63 @@ export default class TplTimerView extends Tpl {
             childList: true,
             characterData: true,
         });
+    }
+
+    // Keeps "spent today" current: repainted on every tick of the Timer, and reloaded
+    // once a stop has written the final record. While nothing is running there are no
+    // ticks, so the interval takes over — a page left open must drop to zero at
+    // midnight. The page is dropped without a hook, hence the cleanup once it is gone.
+    #trackToday() {
+        const cleanup = new AbortController();
+        const whileOpen = (callback) => () => {
+            if (this.getElement()?.isConnected) {
+                callback();
+                return;
+            }
+            cleanup.abort();
+            clearInterval(interval);
+        };
+
+        const interval = setInterval(whileOpen(() => {
+            if (!this.#timer.isRunning()) this.#paintToday();
+        }), 1000);
+        document.addEventListener('timer-tick', whileOpen(() => this.#paintToday()), { signal: cleanup.signal });
+        document.addEventListener('timer-stopped', whileOpen(() => this.#loadToday()), { signal: cleanup.signal });
+
+        this.#loadToday();
+    }
+
+    async #loadToday() {
+        try {
+            this.#todayRecords = await Track.getForTaskSince(this.#task.id, this.#startOfToday());
+            this.#paintToday();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    // Local midnight.
+    #startOfToday() {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
+
+    // Resets do not matter here: they clear the task's counter, not its records. The
+    // stored copy of the running record lags by a few seconds, so the live one from the
+    // Timer replaces it.
+    #paintToday() {
+        if (!this.#todayRecords) return;
+
+        const running = this.#timer.getRunningRecord(this.#task.id);
+        const records = running
+            ? [...this.#todayRecords.filter((record) => record.id !== running.id), running]
+            : this.#todayRecords;
+
+        paintClock(
+            this.#view.querySelector('.time-today'),
+            Math.floor(secondsWithin(records, this.#startOfToday(), new Date()))
+        );
     }
 
     #listenBtnStart() {

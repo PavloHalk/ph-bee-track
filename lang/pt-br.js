@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Tempo restante',
         percentLeft: 'Porcentagem restante',
         percentDone: 'Concluído',
+        today: 'Tempo gasto hoje',
+        todayHint: 'desde as 00:00, incluindo redefinições',
         total: 'Tempo total gasto',
         totalHint: 'incluindo as redefinições do cronômetro',
     },

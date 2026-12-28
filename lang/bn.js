@@ -168,6 +168,8 @@ export default {
         timeLeft: 'বাকি সময়',
         percentLeft: 'বাকি শতাংশ',
         percentDone: 'সম্পন্ন',
+        today: 'আজ ব্যয়িত সময়',
+        todayHint: '00:00 থেকে, রিসেট সহ',
         total: 'মোট ব্যয়িত সময়',
         totalHint: 'টাইমার রিসেট সহ',
     },

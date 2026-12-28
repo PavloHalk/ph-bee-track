@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Verbleibende Zeit',
         percentLeft: 'Verbleibender Anteil',
         percentDone: 'Erledigt',
+        today: 'Heute erfasste Zeit',
+        todayHint: 'seit 00:00 Uhr, inkl. Zurücksetzungen',
         total: 'Gesamte erfasste Zeit',
         totalHint: 'einschließlich Timer-Zurücksetzungen',
     },

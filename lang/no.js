@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Gjenstående tid',
         percentLeft: 'Gjenstående prosent',
         percentDone: 'Fullført',
+        today: 'Tid brukt i dag',
+        todayHint: 'siden 00:00, inkludert nullstillinger',
         total: 'Total tid brukt',
         totalHint: 'inkludert nullstillinger av tidtakeren',
     },

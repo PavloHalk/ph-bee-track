@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Tempo rimanente',
         percentLeft: 'Percentuale rimanente',
         percentDone: 'Completato',
+        today: 'Tempo impiegato oggi',
+        todayHint: 'dalle 00:00, inclusi gli azzeramenti',
         total: 'Tempo totale impiegato',
         totalHint: 'inclusi gli azzeramenti del timer',
     },

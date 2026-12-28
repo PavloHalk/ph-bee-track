@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.4.0",
+      "date": "2026-12-28",
+      "changes": [
+        "Added a \"Time spent today\" tile to the full-page timer: time tracked since midnight, including timer resets.",
+        "Fixed a mismatch of up to a second per session between a task's time counters and its time records."
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2026-12-16",
       "changes": [

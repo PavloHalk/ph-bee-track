@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Time left',
         percentLeft: 'Percent left',
         percentDone: 'Completed',
+        today: 'Time spent today',
+        todayHint: 'since 00:00, including resets',
         total: 'Total time spent',
         totalHint: 'including timer resets',
     },

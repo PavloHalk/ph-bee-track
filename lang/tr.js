@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Kalan süre',
         percentLeft: 'Kalan yüzde',
         percentDone: 'Tamamlanan',
+        today: 'Bugün harcanan süre',
+        todayHint: "00:00'dan beri, sıfırlamalar dahil",
         total: 'Toplam harcanan süre',
         totalHint: 'zamanlayıcı sıfırlamaları dahil',
     },

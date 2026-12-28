@@ -168,6 +168,8 @@ export default {
         timeLeft: 'शेष समय',
         percentLeft: 'शेष प्रतिशत',
         percentDone: 'पूरा हुआ',
+        today: 'आज व्यतीत समय',
+        todayHint: '00:00 बजे से, रीसेट सहित',
         total: 'कुल व्यतीत समय',
         totalHint: 'टाइमर रीसेट सहित',
     },

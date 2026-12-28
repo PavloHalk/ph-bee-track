@@ -58,6 +58,16 @@ export default class Track extends Model {
         return await executeSql(sql, [taskId]);
     }
 
+    // The task's records that end after the given moment (a Date), i.e. all that can
+    // contribute to a period starting there.
+    static async getForTaskSince(taskId, since) {
+        const sql = `SELECT id, started_at, stopped_at FROM tracks
+                            WHERE task_id = ?
+                            AND stopped_at > ?`;
+
+        return await executeSql(sql, [taskId, toSqlDateTime(since)]);
+    }
+
     // Makes the task's stored records match `intervals` exactly — a list of
     // { startedAt, stoppedAt } SQL strings, already sorted and free of overlaps.
     // The existing rows are reused (updated in place) instead of being wiped and

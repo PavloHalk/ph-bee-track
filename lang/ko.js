@@ -168,6 +168,8 @@ export default {
         timeLeft: '남은 시간',
         percentLeft: '남은 비율',
         percentDone: '완료',
+        today: '오늘 소요 시간',
+        todayHint: '00:00부터, 초기화 포함',
         total: '총 소요 시간',
         totalHint: '타이머 초기화 포함',
     },

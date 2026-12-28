@@ -168,6 +168,8 @@ export default {
         timeLeft: '残り時間',
         percentLeft: '残りの割合',
         percentDone: '達成',
+        today: '今日の合計時間',
+        todayHint: '0:00以降、リセット分を含む',
         total: '合計時間',
         totalHint: 'タイマーのリセット分を含む',
     },

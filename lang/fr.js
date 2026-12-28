@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Temps restant',
         percentLeft: 'Pourcentage restant',
         percentDone: 'Accompli',
+        today: 'Temps passé aujourd’hui',
+        todayHint: 'depuis 00:00, réinitialisations comprises',
         total: 'Temps total passé',
         totalHint: 'réinitialisations du minuteur comprises',
     },

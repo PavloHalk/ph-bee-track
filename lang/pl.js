@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Pozostały czas',
         percentLeft: 'Pozostały procent',
         percentDone: 'Wykonano',
+        today: 'Poświęcono dzisiaj',
+        todayHint: 'od 00:00, z uwzględnieniem resetów',
         total: 'Łącznie poświęcono',
         totalHint: 'z uwzględnieniem resetów licznika',
     },

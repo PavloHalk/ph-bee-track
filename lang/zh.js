@@ -168,6 +168,8 @@ export default {
         timeLeft: '剩余时间',
         percentLeft: '剩余百分比',
         percentDone: '已完成',
+        today: '今日用时',
+        todayHint: '自 00:00 起，包括重置前的时间',
         total: '总用时',
         totalHint: '包括计时器重置前的时间',
     },

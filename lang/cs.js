@@ -168,6 +168,8 @@ export default {
         timeLeft: 'Zbývající čas',
         percentLeft: 'Zbývající procenta',
         percentDone: 'Splněno',
+        today: 'Dnes stráveno',
+        todayHint: 'od 00:00, včetně resetů',
         total: 'Celkem stráveno',
         totalHint: 'včetně resetů časovače',
     },
