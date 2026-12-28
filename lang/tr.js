@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Görev adı',
             timeAim: 'Zaman hedefi',
+            timeToday: 'Bugün harcanan',
+            timeWeek: 'Bu hafta harcanan',
             timeSpent: 'Harcanan zaman',
             completeness: '% Tamamlanan',
             involvement: 'Katılım',

@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Назва завдання',
             timeAim: 'Цільовий час',
+            timeToday: 'Витрачено сьогодні',
+            timeWeek: 'Витрачено поточного тижня',
             timeSpent: 'Затрачений час',
             completeness: '% Виконання',
             involvement: 'Залученість',

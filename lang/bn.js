@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'কাজের নাম',
             timeAim: 'সময়ের লক্ষ্য',
+            timeToday: 'আজ ব্যয় করা',
+            timeWeek: 'এই সপ্তাহে ব্যয় করা',
             timeSpent: 'ব্যয় করা সময়',
             completeness: '% সম্পন্ন',
             involvement: 'সম্পৃক্ততা',

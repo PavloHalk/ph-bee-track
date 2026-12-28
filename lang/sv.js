@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Uppgiftens namn',
             timeAim: 'Tidsmål',
+            timeToday: 'Använd tid i dag',
+            timeWeek: 'Använd tid denna vecka',
             timeSpent: 'Använd tid',
             completeness: '% Slutfört',
             involvement: 'Engagemang',

@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Nombre de la tarea',
             timeAim: 'Objetivo de tiempo',
+            timeToday: 'Dedicado hoy',
+            timeWeek: 'Dedicado esta semana',
             timeSpent: 'Tiempo dedicado',
             completeness: '% Completado',
             involvement: 'Implicación',

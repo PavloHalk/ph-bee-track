@@ -4,6 +4,7 @@ import TplStatHeatMap from './TplStatHeatMap.js';
 import TplStatWeekdayDist from './TplStatWeekdayDist.js';
 import TplStatWeekCalendar from './TplStatWeekCalendar.js';
 import TplStatTaskReport from './TplStatTaskReport.js';
+import { startOfDay } from '../utils.js';
 
 export default class TplStatContainer extends Tpl {
     // While a timer is running, the open stats page is refreshed on this cadence.
@@ -68,14 +69,20 @@ export default class TplStatContainer extends Tpl {
             await this.#showTaskReport(filterForm.elements['show-archived'].checked, taskId);
         }
 
-        // Keep the currently shown page current while a timer is running. The
+        // Keep the currently shown page current while a timer is running, and also when
+        // a new day begins: "today" and "this week" change then even with no timer. The
         // interval stops itself once this container is detached from the DOM.
+        let shownDay = startOfDay().getTime();
         this.#refreshInterval = setInterval(() => {
             if (!this.getElement().isConnected) {
                 clearInterval(this.#refreshInterval);
                 return;
             }
-            if (this.#timer?.isRunning()) this.#refreshActiveTab();
+
+            const day = startOfDay().getTime();
+            const dayChanged = day !== shownDay;
+            shownDay = day;
+            if (dayChanged || this.#timer?.isRunning()) this.#refreshActiveTab();
         }, TplStatContainer.AUTO_REFRESH_MS);
 
         // Starting a timer creates the track row and stopping it finalizes the data —

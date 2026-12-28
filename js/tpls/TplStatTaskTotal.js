@@ -1,7 +1,8 @@
 import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
+import Track from '../models/Track.js';
 import { t } from '../i18n.js';
-import { secondsToClock, openTaskReport } from '../utils.js';
+import { openTaskReport, secondsToClock, secondsWithin, startOfDay, startOfWeek } from '../utils.js';
 
 export default class TplStatTaskTotal extends Tpl {
     static get htmlPath() {
@@ -37,8 +38,12 @@ export default class TplStatTaskTotal extends Tpl {
     }
 
     async #getDataAndRender() {
-        const tasks = await Task.allForUser(this.#userId, this.#includeArchived);
-        const data = this.#makeData(tasks);
+        const now = new Date();
+        const [tasks, weekRecords] = await Promise.all([
+            Task.allForUser(this.#userId, this.#includeArchived),
+            Track.getWeekRecords(this.#userId, startOfWeek(now), this.#includeArchived),
+        ]);
+        const data = this.#makeData(tasks, weekRecords, now);
 
         this.#renderTable(data);
         this.#renderTimeSpentChart(data.body);
@@ -47,18 +52,26 @@ export default class TplStatTaskTotal extends Tpl {
         this.#renderCompletenessChart(data.body);
     }
     
-    #makeData(tasks) {
+    // The task's counters know nothing about days, so the time of today and of the
+    // current week is summed up from the week's records.
+    #makeData(tasks, weekRecords, now) {
+        const today = startOfDay(now);
+        const weekStart = startOfWeek(now);
         const totalTimeElapsed = tasks.reduce((acc, task) => acc + task.time_elapsed_total, 0);
         const totalTimeAim = tasks.reduce((acc, task) => acc + task.time_aim, 0);
         
         const data = { body: [], footer: [] };
 
         for (const task of tasks) {
+            const records = weekRecords.filter((record) => record.task_id === task.id);
+
             data.body.push({
                 id: task.id,
                 color: task.color,
                 title: task.name,
                 time_aim: task.time_aim,
+                time_today: Math.floor(secondsWithin(records, today, now)),
+                time_week: Math.floor(secondsWithin(records, weekStart, now)),
                 time_elapsed_total: task.time_elapsed_total,
                 time_percent: (task.time_elapsed_total / task.time_aim * 100),
                 involvement: totalTimeElapsed === 0 ? 0 : (task.time_elapsed_total / totalTimeElapsed * 100),
@@ -69,6 +82,8 @@ export default class TplStatTaskTotal extends Tpl {
             color: null,
             title: null,
             time_aim: totalTimeAim,
+            time_today: data.body.reduce((acc, row) => acc + row.time_today, 0),
+            time_week: data.body.reduce((acc, row) => acc + row.time_week, 0),
             time_elapsed_total: totalTimeElapsed,
             time_percent: totalTimeAim === 0 ? 0 : (totalTimeElapsed / totalTimeAim * 100),
             involvement: 100,
@@ -92,16 +107,20 @@ export default class TplStatTaskTotal extends Tpl {
             rowEl.cells[1].classList.add('task-link');
             rowEl.cells[1].addEventListener('click', () => openTaskReport(row.id));
             rowEl.cells[2].textContent = secondsToClock(row.time_aim);
-            rowEl.cells[3].textContent = secondsToClock(row.time_elapsed_total);
-            rowEl.cells[4].textContent = row.time_percent.toFixed(2) + ' %';
-            rowEl.cells[5].textContent = row.involvement.toFixed(2) + ' %';
+            rowEl.cells[3].textContent = secondsToClock(row.time_today);
+            rowEl.cells[4].textContent = secondsToClock(row.time_week);
+            rowEl.cells[5].textContent = secondsToClock(row.time_elapsed_total);
+            rowEl.cells[6].textContent = row.time_percent.toFixed(2) + ' %';
+            rowEl.cells[7].textContent = row.involvement.toFixed(2) + ' %';
             tableEl.tBodies[0].append(rowEl);
         }
 
         tableEl.tFoot.rows[0].cells[2].textContent = secondsToClock(data.footer.time_aim);
-        tableEl.tFoot.rows[0].cells[3].textContent = secondsToClock(data.footer.time_elapsed_total);
-        tableEl.tFoot.rows[0].cells[4].textContent = data.footer.time_percent.toFixed(2) + ' %';
-        tableEl.tFoot.rows[0].cells[5].textContent = data.footer.involvement.toFixed(2) + ' %';
+        tableEl.tFoot.rows[0].cells[3].textContent = secondsToClock(data.footer.time_today);
+        tableEl.tFoot.rows[0].cells[4].textContent = secondsToClock(data.footer.time_week);
+        tableEl.tFoot.rows[0].cells[5].textContent = secondsToClock(data.footer.time_elapsed_total);
+        tableEl.tFoot.rows[0].cells[6].textContent = data.footer.time_percent.toFixed(2) + ' %';
+        tableEl.tFoot.rows[0].cells[7].textContent = data.footer.involvement.toFixed(2) + ' %';
     }
     
     #renderTimeSpentChart(data) {

@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Název úkolu',
             timeAim: 'Časový cíl',
+            timeToday: 'Stráveno dnes',
+            timeWeek: 'Stráveno tento týden',
             timeSpent: 'Strávený čas',
             completeness: '% Dokončení',
             involvement: 'Zapojení',

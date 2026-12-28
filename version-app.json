@@ -5,6 +5,7 @@
       "date": "2026-12-28",
       "changes": [
         "Added a \"Time spent today\" tile to the full-page timer: time tracked since midnight, including timer resets.",
+        "Added \"Spent today\" and \"Spent this week\" columns to the table of the general statistics; a week starts on Monday.",
         "Fixed a mismatch of up to a second per session between a task's time counters and its time records."
       ]
     },

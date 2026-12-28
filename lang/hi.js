@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'कार्य का नाम',
             timeAim: 'समय लक्ष्य',
+            timeToday: 'आज बिताया गया',
+            timeWeek: 'इस सप्ताह बिताया गया',
             timeSpent: 'बिताया गया समय',
             completeness: '% पूर्ण',
             involvement: 'संलग्नता',

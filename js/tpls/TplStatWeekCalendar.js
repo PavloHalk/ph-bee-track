@@ -1,7 +1,7 @@
 import Tpl from './Tpl.js';
 import Track from '../models/Track.js';
 import { t } from '../i18n.js';
-import { openTaskReport } from '../utils.js';
+import { openTaskReport, startOfWeek } from '../utils.js';
 
 export default class TplStatWeekCalendar extends Tpl {
     static HOURS = 24;
@@ -23,7 +23,7 @@ export default class TplStatWeekCalendar extends Tpl {
     async init(userId, includeArchived = false) {
         this.#userId = userId;
         this.#includeArchived = includeArchived;
-        this.#currentMonday = this.#getMondayOf(new Date());
+        this.#currentMonday = startOfWeek();
 
         this.getElement().querySelector('.cal-prev').addEventListener('click', () => {
             this.#currentMonday.setDate(this.#currentMonday.getDate() - 7);
@@ -34,7 +34,7 @@ export default class TplStatWeekCalendar extends Tpl {
             this.#buildGrid();
         });
         this.getElement().querySelector('.cal-today').addEventListener('click', () => {
-            this.#currentMonday = this.#getMondayOf(new Date());
+            this.#currentMonday = startOfWeek();
             this.#buildGrid();
         });
 
@@ -210,15 +210,6 @@ export default class TplStatWeekCalendar extends Tpl {
             block.addEventListener('click', () => openTaskReport(task.taskId));
         }
         layer.appendChild(block);
-    }
-
-    #getMondayOf(date) {
-        const d = new Date(date);
-        const day = d.getDay();
-        const diff = day === 0 ? -6 : 1 - day;
-        d.setDate(d.getDate() + diff);
-        d.setHours(0, 0, 0, 0);
-        return d;
     }
 
     #getWeekDates(monday) {

@@ -34,6 +34,8 @@
         <td class="text-end"></td>
         <td class="text-end"></td>
         <td class="text-end"></td>
+        <td class="text-end"></td>
+        <td class="text-end"></td>
     </tr>
     </tbody>
 </table>
@@ -43,6 +45,8 @@
             <th></th>
             <th data-i18n="stats.table.name">Назва завдання</th>
             <th data-i18n="stats.table.timeAim">Цільовий час</th>
+            <th data-i18n="stats.table.timeToday">Витрачено сьогодні</th>
+            <th data-i18n="stats.table.timeWeek">Витрачено поточного тижня</th>
             <th data-i18n="stats.table.timeSpent">Затрачений час</th>
             <th data-i18n="stats.table.completeness">% Виконання</th>
             <th data-i18n="stats.table.involvement">Залученість</th>
@@ -57,13 +61,15 @@
             <td class="text-end"></td>
             <td class="text-end"></td>
             <td class="text-end"></td>
+            <td class="text-end"></td>
+            <td class="text-end"></td>
         </tr>
     </tfoot>
 </table>
 
 <style>
     .tpl-stat-task-total table {
-        max-width: 1000px;
+        max-width: 1240px;
         margin: 0 auto;
     }
     
@@ -84,16 +90,7 @@
     .tpl-stat-task-total th:nth-child(1), .tpl-stat-task-total td:nth-child(1) {
         width: 30px;
     }
-    .tpl-stat-task-total th:nth-child(3), .tpl-stat-task-total td:nth-child(3) {
-        width: 120px;
-    }
-    .tpl-stat-task-total th:nth-child(4), .tpl-stat-task-total td:nth-child(4) {
-        width: 120px;
-    }
-    .tpl-stat-task-total th:nth-child(5), .tpl-stat-task-total td:nth-child(5) {
-        width: 120px;
-    }
-    .tpl-stat-task-total th:nth-child(6), .tpl-stat-task-total td:nth-child(6) {
+    .tpl-stat-task-total th:nth-child(n + 3), .tpl-stat-task-total td:nth-child(n + 3) {
         width: 120px;
     }
 

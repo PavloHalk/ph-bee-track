@@ -184,6 +184,8 @@ export default {
         table: {
             name: '작업 이름',
             timeAim: '시간 목표',
+            timeToday: '오늘 소비한 시간',
+            timeWeek: '이번 주 소비한 시간',
             timeSpent: '소비한 시간',
             completeness: '% 완료',
             involvement: '참여도',

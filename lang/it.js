@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Nome dell\'attività',
             timeAim: 'Obiettivo di tempo',
+            timeToday: 'Trascorso oggi',
+            timeWeek: 'Trascorso questa settimana',
             timeSpent: 'Tempo trascorso',
             completeness: '% Completato',
             involvement: 'Coinvolgimento',

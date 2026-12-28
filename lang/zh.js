@@ -184,6 +184,8 @@ export default {
         table: {
             name: '任务名称',
             timeAim: '时间目标',
+            timeToday: '今日花费',
+            timeWeek: '本周花费',
             timeSpent: '已花费时间',
             completeness: '完成百分比',
             involvement: '参与度',

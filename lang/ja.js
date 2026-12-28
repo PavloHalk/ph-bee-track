@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'タスク名',
             timeAim: '時間目標',
+            timeToday: '今日費やした時間',
+            timeWeek: '今週費やした時間',
             timeSpent: '費やした時間',
             completeness: '完了率',
             involvement: '関与度',

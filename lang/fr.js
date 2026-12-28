@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Nom de la tâche',
             timeAim: 'Objectif de temps',
+            timeToday: 'Passé aujourd’hui',
+            timeWeek: 'Passé cette semaine',
             timeSpent: 'Temps passé',
             completeness: '% Terminé',
             involvement: 'Implication',

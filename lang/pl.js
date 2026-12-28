@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Nazwa zadania',
             timeAim: 'Cel czasowy',
+            timeToday: 'Spędzono dzisiaj',
+            timeWeek: 'Spędzono w tym tygodniu',
             timeSpent: 'Czas spędzony',
             completeness: '% Ukończenia',
             involvement: 'Zaangażowanie',

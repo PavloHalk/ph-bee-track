@@ -130,6 +130,21 @@ export function secondsPerDayOfYear(records, year) {
     return result;
 }
 
+// Local midnight of the given day (today by default).
+export function startOfDay(date = new Date()) {
+    const result = new Date(date);
+    result.setHours(0, 0, 0, 0);
+    return result;
+}
+
+// Local midnight of the Monday that begins the week of the given day. The only place
+// that decides which day a week starts on.
+export function startOfWeek(date = new Date()) {
+    const result = startOfDay(date);
+    result.setDate(result.getDate() - (result.getDay() + 6) % 7);
+    return result;
+}
+
 // Seconds of the given records that fall inside [from, to) — a record crossing either
 // boundary counts only with its inner part.
 export function secondsWithin(records, from, to) {

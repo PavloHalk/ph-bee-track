@@ -12,6 +12,7 @@ import {
     paintTaskClocks,
     secondsWithin,
     showConfirm,
+    startOfDay,
 } from '../utils.js';
 
 // The full-page timer of a single task, opened from the title of its card. It is one
@@ -256,18 +257,11 @@ export default class TplTimerView extends Tpl {
 
     async #loadToday() {
         try {
-            this.#todayRecords = await Track.getForTaskSince(this.#task.id, this.#startOfToday());
+            this.#todayRecords = await Track.getForTaskSince(this.#task.id, startOfDay());
             this.#paintToday();
         } catch (error) {
             console.error(error);
         }
-    }
-
-    // Local midnight.
-    #startOfToday() {
-        const date = new Date();
-        date.setHours(0, 0, 0, 0);
-        return date;
     }
 
     // Resets do not matter here: they clear the task's counter, not its records. The
@@ -283,7 +277,7 @@ export default class TplTimerView extends Tpl {
 
         paintClock(
             this.#view.querySelector('.time-today'),
-            Math.floor(secondsWithin(records, this.#startOfToday(), new Date()))
+            Math.floor(secondsWithin(records, startOfDay(), new Date()))
         );
     }
 

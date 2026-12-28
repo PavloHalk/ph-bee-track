@@ -184,6 +184,8 @@ export default {
         table: {
             name: 'Task name',
             timeAim: 'Time goal',
+            timeToday: 'Spent today',
+            timeWeek: 'Spent this week',
             timeSpent: 'Time spent',
             completeness: '% Completed',
             involvement: 'Involvement',
