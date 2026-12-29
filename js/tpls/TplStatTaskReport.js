@@ -2,7 +2,14 @@ import Tpl from './Tpl.js';
 import Task from '../models/Task.js';
 import Track from '../models/Track.js';
 import { t, translateDom } from '../i18n.js';
-import { secondsToClock, signedSecondsToClock, accumulateTrackTime } from '../utils.js';
+import {
+    accumulateTrackTime,
+    secondsToClock,
+    secondsWithin,
+    signedSecondsToClock,
+    startOfDay,
+    startOfWeek,
+} from '../utils.js';
 import { renderPie, renderLegend, renderBars } from '../statCharts.js';
 
 // Report for a single task: a task selector plus charts and a table, all computed
@@ -145,7 +152,7 @@ export default class TplStatTaskReport extends Tpl {
 
         const activity = accumulateTrackTime(tracks);
         this.#renderActivity(activity, task.color);
-        this.#renderTable(task, tasks, activity);
+        this.#renderTable(task, tasks, tracks, activity);
     }
 
     #renderHeader(task) {
@@ -249,7 +256,10 @@ export default class TplStatTaskReport extends Tpl {
             : t('stats.taskReport.mostActiveHour', { range: this.#hourRange(hourIdx) });
     }
 
-    #renderTable(task, tasks, { byWeekday, byHour }) {
+    #renderTable(task, tasks, tracks, { byWeekday, byHour }) {
+        const now = new Date();
+        const spentSince = (from) => secondsToClock(Math.floor(secondsWithin(tracks, from, now)));
+
         const aim = task.time_aim;
         const donePct = aim > 0 ? task.time_elapsed / aim * 100 : 0;
         const donePctTotal = aim > 0 ? task.time_elapsed_total / aim * 100 : 0;
@@ -266,6 +276,9 @@ export default class TplStatTaskReport extends Tpl {
 
         const rows = [
             [t('stats.taskReport.table.timeAim'), secondsToClock(task.time_aim)],
+            // Same labels as the columns of the general table.
+            [t('stats.table.timeToday'), spentSince(startOfDay(now))],
+            [t('stats.table.timeWeek'), spentSince(startOfWeek(now))],
             [t('stats.taskReport.table.timeSpent'), secondsToClock(task.time_elapsed)],
             [t('stats.taskReport.table.timeSpentTotal'), secondsToClock(task.time_elapsed_total)],
             [t('stats.taskReport.table.completeness'), donePct.toFixed(2) + ' %'],
