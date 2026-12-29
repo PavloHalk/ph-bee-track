@@ -78,7 +78,8 @@ export default class Timer {
         this.#renderClocks();
 
         const taskSaved = task.save();
-        const trackSaved = this.#saveTrack();
+        // Stopped within the first second: nothing was counted, so no empty record is left.
+        const trackSaved = this.#sessionSeconds === 0 ? this.#deleteTrack() : this.#saveTrack();
 
         this.#track = null;
 
@@ -241,6 +242,15 @@ export default class Timer {
             track.stoppedAt = stoppedAt;
             return track.save();
         });
+
+        return this.#trackSaving;
+    }
+
+    // Drops the current track. Chained like the saves, since the initial INSERT, which
+    // brings the id, may still be in flight.
+    #deleteTrack() {
+        const track = this.#track;
+        this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => track.delete());
 
         return this.#trackSaving;
     }

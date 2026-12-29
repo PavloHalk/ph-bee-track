@@ -24,7 +24,7 @@ import {
 export default class TplEditTime extends Tpl {
     #task = null;
     #timer = null;
-    // Records as they are stored right now, oldest first, and their total duration —
+    // Non-empty records as they are stored right now, oldest first, and their total duration —
     // the baseline every change on this screen is measured against.
     #records = [];
     #originalSeconds = 0;
@@ -44,7 +44,11 @@ export default class TplEditTime extends Tpl {
         this.#timer = timer;
         this.#returnToTimerView = returnToTimerView;
         this.#task = await Task.getById(taskId);
-        this.#records = await Track.getRecordsForTask(this.#task.id);
+        // A record can be left with no length if the app was closed right after Start. It
+        // holds no time and would only fail the validation, so it is not shown; saving
+        // then removes it from the DB, as any record missing from the table.
+        this.#records = (await Track.getRecordsForTask(this.#task.id))
+            .filter((record) => record.started_at !== record.stopped_at);
         this.#originalSeconds = this.#records.reduce(
             (acc, record) => acc + this.#duration(fromSqlDateTime(record.started_at), fromSqlDateTime(record.stopped_at)),
             0

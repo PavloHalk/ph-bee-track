@@ -26,6 +26,12 @@ export default class Track extends Model {
         }
     }
     
+    async delete() {
+        if (!this.id) return;
+        await executeSql(`DELETE FROM tracks WHERE id=?`, [this.id]);
+        this.id = null;
+    }
+
     // Tracks that overlap the local year [year-01-01, (year+1)-01-01).
     // The boundaries are local dates converted to UTC, because
     // started_at/stopped_at are stored in UTC.

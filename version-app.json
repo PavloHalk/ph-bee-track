@@ -10,7 +10,8 @@
         "Added the time spent today and this week on all tasks, except archived ones, to the header.",
         "Added an \"Edit tracked time\" button to the full-page timer; saving or cancelling returns to the screen the editor was opened from.",
         "Clicking the task name in the header now opens the task's full-page timer; if that page is already open, it opens the task's statistics.",
-        "Fixed a mismatch of up to a second per session between a task's time counters and its time records."
+        "Fixed a mismatch of up to a second per session between a task's time counters and its time records.",
+        "Fixed the tracked time editor refusing to save because of an empty (0 seconds) record; stopping the timer within the first second no longer leaves such a record."
       ]
     },
     {
