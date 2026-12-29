@@ -5,7 +5,7 @@ import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, s
 import User from './models/User.js';
 import Timer from './Timer.js';
 import { initHeaderTotals, setHeaderTotalsUser } from './headerTotals.js';
-import { showAbout, notifyCritical, openTaskReport } from './utils.js';
+import { showAbout, notifyCritical, openTaskReport, openTimerView } from './utils.js';
 import { APP_VERSION } from './version.js';
 
 await initTheme();
@@ -153,8 +153,15 @@ headerTimer.querySelector('.btn-stop').addEventListener('click', () => {
 headerTimer.querySelector('.btn-stop-alarm').addEventListener('click', () => {
     timer.dismissAlarm();
 });
-// Clicking the running task's name in the header opens its statistics report.
+// Clicking the task's name in the header opens its full-page timer, or, when that very
+// page is already open, the task's statistics report.
 headerTimer.querySelector('.header-timer-name').addEventListener('click', () => {
     const taskId = headerTimer.querySelector('.header-timer-name').dataset.taskId;
-    if (taskId) openTaskReport(taskId);
+    if (!taskId) return;
+
+    if (document.querySelector('.tpl-timer-view .timer-view')?.dataset.taskId === taskId) {
+        openTaskReport(taskId);
+    } else {
+        openTimerView(taskId);
+    }
 });
