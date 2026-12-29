@@ -10,6 +10,7 @@ import {
     notifyCritical,
     notifySuccess,
     notifyWarning,
+    openTimerView,
     secondsToClock,
     toDateTimeInput,
     toSqlDateTime,
@@ -23,11 +24,13 @@ import {
 export default class TplEditTime extends Tpl {
     #task = null;
     #timer = null;
-    // Records as they are stored right now, oldest first, and their total duration —
+    // Non-empty records as they are stored right now, oldest first, and their total duration —
     // the baseline every change on this screen is measured against.
     #records = [];
     #originalSeconds = 0;
     #saving = false;
+    // Opened from the task's full-page timer rather than from its card.
+    #returnToTimerView = false;
 
     static get htmlPath() {
         return 'edit-time';
@@ -37,10 +40,15 @@ export default class TplEditTime extends Tpl {
         return 'tpl tpl-edit-time';
     }
 
-    async init(taskId, timer) {
+    async init(taskId, timer, returnToTimerView = false) {
         this.#timer = timer;
+        this.#returnToTimerView = returnToTimerView;
         this.#task = await Task.getById(taskId);
-        this.#records = await Track.getRecordsForTask(this.#task.id);
+        // A record can be left with no length if the app was closed right after Start. It
+        // holds no time and would only fail the validation, so it is not shown; saving
+        // then removes it from the DB, as any record missing from the table.
+        this.#records = (await Track.getRecordsForTask(this.#task.id))
+            .filter((record) => record.started_at !== record.stopped_at);
         this.#originalSeconds = this.#records.reduce(
             (acc, record) => acc + this.#duration(fromSqlDateTime(record.started_at), fromSqlDateTime(record.stopped_at)),
             0
@@ -298,6 +306,15 @@ export default class TplEditTime extends Tpl {
         });
     }
 
+    // Goes back to the screen the editor was opened from.
+    #close() {
+        if (this.#returnToTimerView) {
+            openTimerView(this.#task.id);
+        } else {
+            closeTimeEditor();
+        }
+    }
+
     #listenBtnSave() {
         this.getElement().querySelector('.btn-save-time').addEventListener('click', async () => {
             await this.#save();
@@ -312,7 +329,7 @@ export default class TplEditTime extends Tpl {
 
     #listenBtnCancel() {
         this.getElement().querySelector('.btn-cancel-time').addEventListener('click', () => {
-            closeTimeEditor();
+            this.#close();
         });
     }
 
@@ -324,7 +341,7 @@ export default class TplEditTime extends Tpl {
             if (!this.#timer?.isRunningTask(this.#task.id)) return;
 
             notifyCritical(t('tasks.notifications.trackingTitle'), t('timeEdit.notifications.running'));
-            closeTimeEditor();
+            this.#close();
         });
     }
 
@@ -379,6 +396,6 @@ export default class TplEditTime extends Tpl {
             );
         }
 
-        closeTimeEditor();
+        this.#close();
     }
 }

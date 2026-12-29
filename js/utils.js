@@ -333,9 +333,10 @@ export function openTaskReport(taskId) {
 
 // Opens the "edit tracked time" screen of a task, and closes it back to the tasks
 // page. Both go through document-level events for the same reason as openTaskReport:
-// so a view never has to import the view-switching layer.
-export function openTimeEditor(taskId) {
-    document.dispatchEvent(new CustomEvent('open-time-editor', { detail: { taskId } }));
+// so a view never has to import the view-switching layer. returnToTimerView makes the
+// editor go back to the task's full-page timer once it is saved or cancelled.
+export function openTimeEditor(taskId, returnToTimerView = false) {
+    document.dispatchEvent(new CustomEvent('open-time-editor', { detail: { taskId, returnToTimerView } }));
 }
 
 export function closeTimeEditor() {

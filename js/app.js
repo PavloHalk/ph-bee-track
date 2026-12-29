@@ -5,7 +5,7 @@ import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, s
 import User from './models/User.js';
 import Timer from './Timer.js';
 import { initHeaderTotals, setHeaderTotalsUser } from './headerTotals.js';
-import { showAbout, notifyCritical, openTaskReport } from './utils.js';
+import { showAbout, notifyCritical, openTaskReport, openTimerView } from './utils.js';
 import { APP_VERSION } from './version.js';
 
 await initTheme();
@@ -105,13 +105,14 @@ document.addEventListener('open-task-report', async (event) => {
     if (!Number(userId)) return;
     await showStats(userId, Number(event.detail.taskId), timer);
 });
-// The tracked-time editor is opened from a task card and closed back to the tasks
-// page; both directions go through document-level events so neither the cards nor the
-// editor has to know about the view-switching layer.
+// The tracked-time editor is opened from a task card or from the full-page timer and
+// goes back to the screen it was opened from: to the tasks page by the event below, to
+// the timer by 'open-timer-view'. Document-level events keep all of these views unaware
+// of the view-switching layer.
 document.addEventListener('open-time-editor', async (event) => {
     const userId = document.querySelector('header .profile').dataset.userId;
     if (!Number(userId)) return;
-    await showEditTime(Number(event.detail.taskId), timer);
+    await showEditTime(Number(event.detail.taskId), timer, !!event.detail.returnToTimerView);
 });
 document.addEventListener('close-time-editor', async () => {
     const userId = document.querySelector('header .profile').dataset.userId;
@@ -152,8 +153,15 @@ headerTimer.querySelector('.btn-stop').addEventListener('click', () => {
 headerTimer.querySelector('.btn-stop-alarm').addEventListener('click', () => {
     timer.dismissAlarm();
 });
-// Clicking the running task's name in the header opens its statistics report.
+// Clicking the task's name in the header opens its full-page timer, or, when that very
+// page is already open, the task's statistics report.
 headerTimer.querySelector('.header-timer-name').addEventListener('click', () => {
     const taskId = headerTimer.querySelector('.header-timer-name').dataset.taskId;
-    if (taskId) openTaskReport(taskId);
+    if (!taskId) return;
+
+    if (document.querySelector('.tpl-timer-view .timer-view')?.dataset.taskId === taskId) {
+        openTaskReport(taskId);
+    } else {
+        openTimerView(taskId);
+    }
 });

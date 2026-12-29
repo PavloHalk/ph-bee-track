@@ -59,7 +59,8 @@ export async function showTasks(userId, timer) {
 
 // The tracked-time editor of one task. Like the statistics screen it only hides the
 // tasks page instead of dropping it, so coming back keeps the timer state on the cards.
-export async function showEditTime(taskId, timer) {
+// returnToTimerView: opened from the task's full-page timer, so it closes back to it.
+export async function showEditTime(taskId, timer, returnToTimerView = false) {
     const tpls = document.querySelectorAll('.tpl');
 
     for (const tpl of tpls) {
@@ -70,7 +71,7 @@ export async function showEditTime(taskId, timer) {
         }
     }
 
-    const tpl = await TplEditTime.create(taskId, timer);
+    const tpl = await TplEditTime.create(taskId, timer, returnToTimerView);
     app.append(tpl.getElement());
 
     document.querySelector('header .btn-stat').classList.remove('d-none');

@@ -78,7 +78,8 @@ export default class Timer {
         this.#renderClocks();
 
         const taskSaved = task.save();
-        const trackSaved = this.#saveTrack();
+        // Stopped within the first second: nothing was counted, so no empty record is left.
+        const trackSaved = this.#sessionSeconds === 0 ? this.#deleteTrack() : this.#saveTrack();
 
         this.#track = null;
 
@@ -245,6 +246,15 @@ export default class Timer {
         return this.#trackSaving;
     }
 
+    // Drops the current track. Chained like the saves, since the initial INSERT, which
+    // brings the id, may still be in flight.
+    #deleteTrack() {
+        const track = this.#track;
+        this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => track.delete());
+
+        return this.#trackSaving;
+    }
+
     // Build the list of DOM views mirroring the running task: the always-present header
     // widget, the task card on the tasks page (only while that page is mounted) and the
     // task's full-page timer (only while it is open).
@@ -286,7 +296,7 @@ export default class Timer {
         header.querySelector('.header-timer-color').style.backgroundColor = this.#task.color;
         const nameEl = header.querySelector('.header-timer-name');
         nameEl.innerText = this.#task.taskName;
-        // Carries the active task id so the header name can open its report.
+        // Carries the active task id so the header name can open its timer page or report.
         nameEl.dataset.taskId = this.#task.id;
         this.#setClock(header.querySelector('.timer'), this.#task.timeElapsed);
         this.#syncButtons(!!this.#interval);
