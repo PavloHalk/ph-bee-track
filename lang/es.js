@@ -216,6 +216,8 @@ export default {
             today: 'Hoy',
             task: 'Tarea',
             duration: 'Duración',
+            dayTotal: 'Dedicado este día',
+            weekTotal: 'Total de la semana: {time}',
             months: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
             days: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'],
         },

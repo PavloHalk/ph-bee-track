@@ -216,6 +216,8 @@ export default {
             today: 'I dag',
             task: 'Oppgave',
             duration: 'Varighet',
+            dayTotal: 'Brukt denne dagen',
+            weekTotal: 'Totalt for uken: {time}',
             months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Des'],
             days: ['Ma', 'Ti', 'On', 'To', 'Fr', 'Lø', 'Sø'],
         },

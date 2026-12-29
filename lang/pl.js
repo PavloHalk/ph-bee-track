@@ -216,6 +216,8 @@ export default {
             today: 'Dzisiaj',
             task: 'Zadanie',
             duration: 'Czas trwania',
+            dayTotal: 'Spędzono tego dnia',
+            weekTotal: 'Razem w tygodniu: {time}',
             months: ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'],
             days: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'],
         },

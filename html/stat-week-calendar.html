@@ -5,6 +5,7 @@
             <button class="today-btn cal-today" data-i18n="stats.week.today">Сьогодні</button>
             <button class="nav-btn cal-next" title="Наступний тиждень" aria-label="Наступний тиждень" data-i18n-title="stats.week.nextWeek" data-i18n-aria-label="stats.week.nextWeek">&#8250;</button>
         </div>
+        <div class="cal-week-total"></div>
         <div class="cal-toolbar-label cal-week-label"></div>
     </div>
     <div class="calendar-grid cal-grid">
@@ -36,6 +37,13 @@
         color: var(--bs-body-color);
         min-width: 160px;
         text-align: center;
+    }
+    /* Right after the navigation buttons; the auto margin keeps the dates at the edge. */
+    .cal-week-total {
+        margin: 0 auto 0 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--bs-body-color);
     }
     .cal-toolbar-btns {
         display: flex;
@@ -111,6 +119,23 @@
     }
     .day-header.today .day-date { color: var(--bs-info-text-emphasis); }
     .day-sub { font-size: 10px; color: var(--bs-tertiary-color); margin-top: 2px; }
+    .day-total {
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--bs-body-color);
+    }
+    .day-total.empty { font-weight: 400; color: var(--bs-tertiary-color); }
+    .footer-corner-cell { border-top: 0.5px solid var(--bs-border-color-translucent); }
+    .day-footer {
+        padding: 8px;
+        text-align: center;
+        border-top: 0.5px solid var(--bs-border-color-translucent);
+        border-left: 0.5px solid var(--bs-border-color-translucent);
+    }
+    .day-footer.today { background: var(--bs-info-bg-subtle); }
+    .day-footer .day-total { margin-top: 0; }
     .time-label-col { display: flex; flex-direction: column; }
     .time-label {
         height: var(--hour-height);

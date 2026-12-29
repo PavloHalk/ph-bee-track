@@ -216,6 +216,8 @@ export default {
             today: 'Heute',
             task: 'Aufgabe',
             duration: 'Dauer',
+            dayTotal: 'An diesem Tag aufgewendet',
+            weekTotal: 'Woche gesamt: {time}',
             months: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
             days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
         },

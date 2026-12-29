@@ -1,7 +1,7 @@
 import Tpl from './Tpl.js';
 import Track from '../models/Track.js';
 import { t } from '../i18n.js';
-import { openTaskReport, startOfWeek } from '../utils.js';
+import { openTaskReport, secondsToClock, secondsWithin, startOfWeek } from '../utils.js';
 
 export default class TplStatWeekCalendar extends Tpl {
     static HOURS = 24;
@@ -79,15 +79,16 @@ export default class TplStatWeekCalendar extends Tpl {
             h.innerHTML = `<div class="day-name">${dayNames[i]}</div>`
                 + `<div class="day-date">${date.getDate()}</div>`
                 + `<div class="day-sub">${this.#pad(date.getDate())}.${this.#pad(date.getMonth() + 1)}</div>`;
+            h.appendChild(this.#makeDayTotal(i));
             grid.appendChild(h);
         });
 
         const timeCol = document.createElement('div');
         timeCol.className = 'time-label-col';
-        for (let h = 0; h <= TplStatWeekCalendar.HOURS; h++) {
+        for (let h = 0; h < TplStatWeekCalendar.HOURS; h++) {
             const lbl = document.createElement('div');
             lbl.className = 'time-label';
-            lbl.textContent = h < 24 ? `${this.#pad(h)}:00` : '';
+            lbl.textContent = `${this.#pad(h)}:00`;
             timeCol.appendChild(lbl);
         }
         grid.appendChild(timeCol);
@@ -114,6 +115,17 @@ export default class TplStatWeekCalendar extends Tpl {
             grid.appendChild(col);
         });
 
+        // The day totals once more, under the columns.
+        const footerCorner = document.createElement('div');
+        footerCorner.className = 'footer-corner-cell';
+        grid.appendChild(footerCorner);
+        weekDates.forEach((date, i) => {
+            const footer = document.createElement('div');
+            footer.className = 'day-footer' + (this.#isToday(date) ? ' today' : '');
+            footer.appendChild(this.#makeDayTotal(i));
+            grid.appendChild(footer);
+        });
+
         this.#renderTasks(weekDates);
     }
 
@@ -132,6 +144,8 @@ export default class TplStatWeekCalendar extends Tpl {
         // While waiting for the request, the user could have flipped further —
         // then the grid is already different and there is no need to draw.
         if (this.#weekKey(this.#currentMonday) !== key) return;
+
+        this.#renderTotals(records, weekDates);
 
         const weekStart = monday.getTime();
         // Next local midnight after Sunday — DST-safe (a week is not always 7×24h).
@@ -178,6 +192,40 @@ export default class TplStatWeekCalendar extends Tpl {
                 });
             }
         }
+    }
+
+    // An empty total of a day; #renderTotals fills it in once the records are loaded.
+    #makeDayTotal(dayIdx) {
+        const el = document.createElement('div');
+        el.className = 'day-total';
+        el.dataset.day = String(dayIdx);
+        el.title = t('stats.week.dayTotal');
+        // Keeps the height of the line, so the grid does not jump when it is filled.
+        el.textContent = '\u00a0';
+        return el;
+    }
+
+    // Time spent on each day of the shown week (above and under its column) and in the
+    // whole week (next to the navigation buttons).
+    #renderTotals(records, weekDates) {
+        let weekTotal = 0;
+
+        weekDates.forEach((date, i) => {
+            // Next local midnight — DST-safe (a day is not always 24h).
+            const nextDay = new Date(date);
+            nextDay.setDate(nextDay.getDate() + 1);
+
+            const seconds = secondsWithin(records, date, nextDay);
+            weekTotal += seconds;
+
+            for (const el of this.getElement().querySelectorAll(`.day-total[data-day="${i}"]`)) {
+                el.textContent = secondsToClock(seconds);
+                el.classList.toggle('empty', seconds === 0);
+            }
+        });
+
+        this.getElement().querySelector('.cal-week-total').textContent =
+            t('stats.week.weekTotal', { time: secondsToClock(weekTotal) });
     }
 
     #addTask(task) {

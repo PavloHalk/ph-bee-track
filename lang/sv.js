@@ -216,6 +216,8 @@ export default {
             today: 'Idag',
             task: 'Uppgift',
             duration: 'Varaktighet',
+            dayTotal: 'Använd tid denna dag',
+            weekTotal: 'Totalt för veckan: {time}',
             months: ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'],
             days: ['Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'],
         },

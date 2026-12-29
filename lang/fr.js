@@ -216,6 +216,8 @@ export default {
             today: "Aujourd'hui",
             task: 'Tâche',
             duration: 'Durée',
+            dayTotal: 'Passé ce jour-là',
+            weekTotal: 'Total de la semaine : {time}',
             months: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
             days: ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'],
         },

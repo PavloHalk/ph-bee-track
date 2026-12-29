@@ -216,6 +216,8 @@ export default {
             today: 'Dnes',
             task: 'Úkol',
             duration: 'Doba trvání',
+            dayTotal: 'Stráveno tento den',
+            weekTotal: 'Celkem za týden: {time}',
             months: ['Led', 'Úno', 'Bře', 'Dub', 'Kvě', 'Čvn', 'Čvc', 'Srp', 'Zář', 'Říj', 'Lis', 'Pro'],
             days: ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'],
         },
