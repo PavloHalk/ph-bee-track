@@ -6,6 +6,9 @@ export default {
         about: '关于 BeeTrack',
         themeDark: '切换到深色主题',
         themeLight: '切换到浅色主题',
+        today: '今天',
+        week: '本周',
+        totalsHint: '除已归档任务外所有任务的用时，包括计时器重置前的时间',
     },
     footer: {
         language: '界面语言',

@@ -6,6 +6,9 @@ export default {
         about: 'BeeTrack について',
         themeDark: 'ダークテーマに切り替える',
         themeLight: 'ライトテーマに切り替える',
+        today: '今日',
+        week: '今週',
+        totalsHint: 'アーカイブされたタスクを除く全タスクに費やした時間（タイマーのリセット分を含む）',
     },
     footer: {
         language: 'インターフェース言語',

@@ -6,6 +6,9 @@ export default {
         about: 'Sobre o BeeTrack',
         themeDark: 'Mudar para o tema escuro',
         themeLight: 'Mudar para o tema claro',
+        today: 'Hoje',
+        week: 'Semana',
+        totalsHint: 'Tempo gasto em todas as tarefas, exceto as arquivadas, incluindo as redefinições do cronômetro',
     },
     footer: {
         language: 'Idioma da interface',

@@ -6,6 +6,9 @@ export default {
         about: 'Om BeeTrack',
         themeDark: 'Bytt til mørkt tema',
         themeLight: 'Bytt til lyst tema',
+        today: 'I dag',
+        week: 'Uke',
+        totalsHint: 'Brukt på alle oppgaver unntatt arkiverte, inkludert nullstillinger av tidtakeren',
     },
     footer: {
         language: 'Grensesnittsspråk',

@@ -6,6 +6,9 @@ export default {
         about: 'Informazioni su BeeTrack',
         themeDark: 'Passa al tema scuro',
         themeLight: 'Passa al tema chiaro',
+        today: 'Oggi',
+        week: 'Settimana',
+        totalsHint: 'Tempo trascorso su tutte le attività tranne quelle archiviate, inclusi gli azzeramenti del timer',
     },
     footer: {
         language: "Lingua dell'interfaccia",

@@ -6,6 +6,9 @@ export default {
         about: 'O BeeTrack',
         themeDark: 'Přepnout na tmavý motiv',
         themeLight: 'Přepnout na světlý motiv',
+        today: 'Dnes',
+        week: 'Týden',
+        totalsHint: 'Čas strávený na všech úkolech kromě archivovaných, včetně resetů časovače',
     },
     footer: {
         language: 'Jazyk rozhraní',

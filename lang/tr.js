@@ -6,6 +6,9 @@ export default {
         about: 'BeeTrack Hakkında',
         themeDark: 'Koyu temaya geç',
         themeLight: 'Açık temaya geç',
+        today: 'Bugün',
+        week: 'Hafta',
+        totalsHint: 'Arşivlenenler hariç tüm görevlere harcanan süre, zamanlayıcı sıfırlamaları dahil',
     },
     footer: {
         language: 'Arayüz dili',

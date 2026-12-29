@@ -111,11 +111,12 @@ export default class Timer {
         return !!this.#interval && String(this.#task?.id) === String(taskId);
     }
 
-    // The record being tracked for this task right now, shaped like a DB row and ending
-    // at the last counted second; null while the task is not running. The id is empty until
-    // the initial INSERT lands.
-    getRunningRecord(taskId) {
-        if (!this.isRunningTask(taskId) || !this.#track) return null;
+    // The record being tracked right now, shaped like a DB row and ending at the last
+    // counted second; null while nothing is running or, if a task is given, while that
+    // task is not. The id is empty until the initial INSERT lands.
+    getRunningRecord(taskId = null) {
+        if (!this.#interval || !this.#track) return null;
+        if (taskId !== null && !this.isRunningTask(taskId)) return null;
 
         return { id: this.#track.id, started_at: this.#track.startedAt, stopped_at: this.#trackEnd() };
     }

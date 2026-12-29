@@ -6,6 +6,9 @@ export default {
         about: 'Über BeeTrack',
         themeDark: 'Zum dunklen Design wechseln',
         themeLight: 'Zum hellen Design wechseln',
+        today: 'Heute',
+        week: 'Woche',
+        totalsHint: 'Aufgewendete Zeit für alle Aufgaben außer archivierten, einschließlich Timer-Zurücksetzungen',
     },
     footer: {
         language: 'Sprache der Oberfläche',

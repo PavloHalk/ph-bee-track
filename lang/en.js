@@ -6,6 +6,9 @@ export default {
         about: 'About BeeTrack',
         themeDark: 'Switch to the dark theme',
         themeLight: 'Switch to the light theme',
+        today: 'Today',
+        week: 'Week',
+        totalsHint: 'Spent on all tasks except archived ones, including timer resets',
     },
     footer: {
         language: 'Interface language',

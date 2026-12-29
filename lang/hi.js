@@ -6,6 +6,9 @@ export default {
         about: 'BeeTrack के बारे में',
         themeDark: 'डार्क थीम पर स्विच करें',
         themeLight: 'लाइट थीम पर स्विच करें',
+        today: 'आज',
+        week: 'सप्ताह',
+        totalsHint: 'संग्रहित कार्यों को छोड़कर सभी कार्यों पर बिताया गया समय, टाइमर रीसेट सहित',
     },
     footer: {
         language: 'इंटरफ़ेस भाषा',

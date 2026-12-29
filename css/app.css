@@ -184,7 +184,33 @@ header .btn-theme .theme-to-light {
     display: inline-flex;
 }
 
+/* The first column gives way (the task name in it gets ellipsized), so the totals and
+   the profile always stay whole. */
+header .header-main {
+    min-width: 0;
+}
+/* Two small rows: a label and its clock. */
+header .header-totals {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 8px;
+    margin-right: 16px;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: default;
+}
+header .header-total-label {
+    color: var(--bs-secondary-color);
+}
+header .header-total-today,
+header .header-total-week {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 header .profile {
+    max-width: 200px;
     cursor: pointer;
 }
 header .profile img {

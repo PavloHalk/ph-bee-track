@@ -6,6 +6,9 @@ export default {
         about: 'BeeTrack 정보',
         themeDark: '다크 테마로 전환',
         themeLight: '라이트 테마로 전환',
+        today: '오늘',
+        week: '이번 주',
+        totalsHint: '보관된 작업을 제외한 모든 작업에 소비한 시간, 타이머 초기화 포함',
     },
     footer: {
         language: '인터페이스 언어',

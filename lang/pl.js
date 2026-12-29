@@ -6,6 +6,9 @@ export default {
         about: 'O BeeTrack',
         themeDark: 'Włącz ciemny motyw',
         themeLight: 'Włącz jasny motyw',
+        today: 'Dzisiaj',
+        week: 'Tydzień',
+        totalsHint: 'Czas spędzony nad wszystkimi zadaniami oprócz zarchiwizowanych, z uwzględnieniem resetów licznika',
     },
     footer: {
         language: 'Język interfejsu',

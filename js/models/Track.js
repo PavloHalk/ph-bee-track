@@ -114,7 +114,7 @@ export default class Track extends Model {
         const endStr = toSqlDateTime(end);
         const archivedFilter = includeArchived ? '' : ' AND tk.is_deleted = 0';
 
-        const sql = `SELECT tr.started_at, tr.stopped_at, tr.task_id,
+        const sql = `SELECT tr.id, tr.started_at, tr.stopped_at, tr.task_id,
                                 tk.name AS task_name, tk.color AS task_color
                             FROM tracks tr
                             LEFT JOIN tasks tk ON tk.id = tr.task_id

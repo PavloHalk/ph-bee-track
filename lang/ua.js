@@ -6,6 +6,9 @@ export default {
         about: 'Про BeeTrack',
         themeDark: 'Увімкнути темну тему',
         themeLight: 'Увімкнути світлу тему',
+        today: 'Сьогодні',
+        week: 'Тиждень',
+        totalsHint: 'Витрачено на всі задачі, крім архівованих, з урахуванням скидань таймера',
     },
     footer: {
         language: 'Мова інтерфейсу',

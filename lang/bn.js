@@ -6,6 +6,9 @@ export default {
         about: 'BeeTrack সম্পর্কে',
         themeDark: 'ডার্ক থিমে পরিবর্তন করুন',
         themeLight: 'লাইট থিমে পরিবর্তন করুন',
+        today: 'আজ',
+        week: 'সপ্তাহ',
+        totalsHint: 'আর্কাইভ করা কাজ বাদে সব কাজে ব্যয় করা সময়, টাইমার রিসেট সহ',
     },
     footer: {
         language: 'ইন্টারফেসের ভাষা',
