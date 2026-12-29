@@ -8,6 +8,7 @@
         "Added \"Spent today\" and \"Spent this week\" to the tables of the general statistics and of the task report; a week starts on Monday.",
         "Added totals to the weekly calendar of the detailed statistics: the time spent on each day, above and under its column, and in the whole shown week.",
         "Added the time spent today and this week on all tasks, except archived ones, to the header.",
+        "Added an \"Edit tracked time\" button to the full-page timer; saving or cancelling returns to the screen the editor was opened from.",
         "Fixed a mismatch of up to a second per session between a task's time counters and its time records."
       ]
     },

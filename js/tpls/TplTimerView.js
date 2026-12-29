@@ -8,6 +8,7 @@ import {
     notifyCritical,
     notifySuccess,
     openTaskEditor,
+    openTimeEditor,
     paintClock,
     paintTaskClocks,
     secondsWithin,
@@ -18,8 +19,9 @@ import {
 // The full-page timer of a single task, opened from the title of its card. It is one
 // more view of the shared Timer: the Timer finds it by its data-task-id and keeps its
 // clocks, Start/Stop buttons and alarm overlay in step, exactly as it does for the card
-// and the header widget. Editing goes through the tasks page's own form, which comes
-// back here afterwards; archiving closes the page.
+// and the header widget. Editing the task goes through the tasks page's own form, and
+// editing its tracked time through the time editor; both come back here afterwards.
+// Archiving closes the page.
 //
 // The tiles under the buttons can be selected, and the big digits show the value of
 // the selected one — the elapsed time by default. The Timer only paints the tiles; the
@@ -74,6 +76,7 @@ export default class TplTimerView extends Tpl {
         this.#listenBtnStop();
         this.#listenBtnReset();
         this.#listenBtnClose();
+        this.#listenBtnEditTime();
         this.#listenBtnEdit();
         this.#listenBtnArchive();
         this.#listenBtnStopAlarm();
@@ -330,6 +333,20 @@ export default class TplTimerView extends Tpl {
     #listenBtnClose() {
         this.#view.querySelector('.btn-close-view').addEventListener('click', () => {
             closeTimerView();
+        });
+    }
+
+    #listenBtnEditTime() {
+        this.#view.querySelector('.btn-edit-time').addEventListener('click', () => {
+            if (this.#isRunning()) {
+                notifyCritical(
+                    t('tasks.notifications.trackingTitle'),
+                    t('timeEdit.notifications.running')
+                );
+                return;
+            }
+
+            openTimeEditor(this.#task.id, true);
         });
     }
 

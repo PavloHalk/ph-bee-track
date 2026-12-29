@@ -10,6 +10,7 @@ import {
     notifyCritical,
     notifySuccess,
     notifyWarning,
+    openTimerView,
     secondsToClock,
     toDateTimeInput,
     toSqlDateTime,
@@ -28,6 +29,8 @@ export default class TplEditTime extends Tpl {
     #records = [];
     #originalSeconds = 0;
     #saving = false;
+    // Opened from the task's full-page timer rather than from its card.
+    #returnToTimerView = false;
 
     static get htmlPath() {
         return 'edit-time';
@@ -37,8 +40,9 @@ export default class TplEditTime extends Tpl {
         return 'tpl tpl-edit-time';
     }
 
-    async init(taskId, timer) {
+    async init(taskId, timer, returnToTimerView = false) {
         this.#timer = timer;
+        this.#returnToTimerView = returnToTimerView;
         this.#task = await Task.getById(taskId);
         this.#records = await Track.getRecordsForTask(this.#task.id);
         this.#originalSeconds = this.#records.reduce(
@@ -298,6 +302,15 @@ export default class TplEditTime extends Tpl {
         });
     }
 
+    // Goes back to the screen the editor was opened from.
+    #close() {
+        if (this.#returnToTimerView) {
+            openTimerView(this.#task.id);
+        } else {
+            closeTimeEditor();
+        }
+    }
+
     #listenBtnSave() {
         this.getElement().querySelector('.btn-save-time').addEventListener('click', async () => {
             await this.#save();
@@ -312,7 +325,7 @@ export default class TplEditTime extends Tpl {
 
     #listenBtnCancel() {
         this.getElement().querySelector('.btn-cancel-time').addEventListener('click', () => {
-            closeTimeEditor();
+            this.#close();
         });
     }
 
@@ -324,7 +337,7 @@ export default class TplEditTime extends Tpl {
             if (!this.#timer?.isRunningTask(this.#task.id)) return;
 
             notifyCritical(t('tasks.notifications.trackingTitle'), t('timeEdit.notifications.running'));
-            closeTimeEditor();
+            this.#close();
         });
     }
 
@@ -379,6 +392,6 @@ export default class TplEditTime extends Tpl {
             );
         }
 
-        closeTimeEditor();
+        this.#close();
     }
 }
