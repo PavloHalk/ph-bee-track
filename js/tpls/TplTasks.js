@@ -290,7 +290,8 @@ export default class TplTasks extends Tpl {
                 // Drop the task from the header widget if it is shown there.
                 this.#timer.clearForTask(task.id);
 
-                event.target.closest('.task').remove();
+                // Removes the card (see #listenTaskArchived) and updates the header totals.
+                document.dispatchEvent(new CustomEvent('task-archived', { detail: { taskId: task.id } }));
                 notifySuccess(t('tasks.notifications.archivedTitle'), t('tasks.notifications.archivedMessage', { name: task.taskName }));
             });
         });
@@ -405,7 +406,7 @@ export default class TplTasks extends Tpl {
         });
     }
 
-    // A task archived from its full-page timer disappears from this page as well.
+    // An archived task disappears from this page, whichever screen it was archived from.
     #listenTaskArchived() {
         document.addEventListener('task-archived', (event) => {
             if (!this.getElement()?.isConnected) return;

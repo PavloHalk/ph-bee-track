@@ -90,6 +90,12 @@
             <div class="timer-view-stat-label" data-i18n="timerView.percentDone">Виконано</div>
             <div class="timer-view-stat-value"><span class="percentage">0.00</span> %</div>
         </div>
+        <div class="timer-view-stat" data-stat="today" role="button" tabindex="0" aria-pressed="false"
+             title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
+            <div class="timer-view-stat-label" data-i18n="timerView.today">Витрачено сьогодні</div>
+            <div class="timer-view-stat-value clock time-today"><span class="h">--</span>:<span class="m">--</span>:<span class="s">--</span></div>
+            <div class="timer-view-stat-hint" data-i18n="timerView.todayHint">з 00:00, з урахуванням скидань</div>
+        </div>
         <div class="timer-view-stat" data-stat="total" role="button" tabindex="0" aria-pressed="false"
              title="Показати великими цифрами" data-i18n-title="timerView.selectHint">
             <div class="timer-view-stat-label" data-i18n="timerView.total">Всього витрачено</div>
@@ -298,27 +304,41 @@
         display: none;
     }
 
-    /* Six tiles: one row on a wide window, two rows of three (or three of two)
-       on a narrower one — never a lone tile left on a row of its own. */
+    /* Seven tiles: one row on a wide window, a row of four and a centered row of three
+       on a narrower one (each tile takes two of the eight columns, so the second row can
+       start half a tile in), and pairs with a full-width last tile on a tiny one. */
     .tpl-timer-view .timer-view-stats {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(7, 1fr);
         gap: 12px;
-        width: min(1140px, 100%);
+        width: min(1330px, 100%);
         margin-top: clamp(14px, 4vh, 44px);
     }
-    @media (max-width: 1050px) {
+    @media (max-width: 1150px) {
         .tpl-timer-view .timer-view-stats {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(8, 1fr);
+        }
+        .tpl-timer-view .timer-view-stat {
+            grid-column: span 2;
+        }
+        .tpl-timer-view .timer-view-stat:nth-child(5) {
+            grid-column: 2 / span 2;
         }
     }
     @media (max-width: 560px) {
         .tpl-timer-view .timer-view-stats {
             grid-template-columns: repeat(2, 1fr);
         }
+        .tpl-timer-view .timer-view-stat,
+        .tpl-timer-view .timer-view-stat:nth-child(5) {
+            grid-column: auto;
+        }
+        .tpl-timer-view .timer-view-stat:last-child {
+            grid-column: span 2;
+        }
     }
     .tpl-timer-view .timer-view-stat {
-        padding: 10px 12px;
+        padding: clamp(8px, 1.2vh, 10px) 12px;
         border: 2px solid transparent;
         border-radius: 8px;
         background-color: var(--tv-veil);

@@ -4,6 +4,7 @@ import { initTheme, toggleTheme } from './theme.js';
 import {showCreateUser, showSelectUser, showUserProfile, showTasks, showStats, showEditTime, showTimerView} from './tplFunctions.js';
 import User from './models/User.js';
 import Timer from './Timer.js';
+import { initHeaderTotals, setHeaderTotalsUser } from './headerTotals.js';
 import { showAbout, notifyCritical, openTaskReport } from './utils.js';
 import { APP_VERSION } from './version.js';
 
@@ -20,6 +21,7 @@ window.addEventListener('unhandledrejection', (event) => {
 
 const config = await loadConfig();
 const timer = new Timer();
+initHeaderTotals(timer);
 
 const langSelect = document.querySelector('footer .lang-select');
 for (const language of availableLanguages) {
@@ -55,6 +57,7 @@ const profileObserver = new MutationObserver(async (mutations) => {
     // Logging out or switching to another bee resets the header timer entirely —
     // the running task belongs to the previous session and must not linger.
     timer.clear();
+    setHeaderTotalsUser(mutations[0].target.dataset.userId);
 
     if (Number(mutations[0].target.dataset.userId) === 0) {
         document.querySelector('header .btn-stat').classList.add('d-none');

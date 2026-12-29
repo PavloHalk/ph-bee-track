@@ -170,6 +170,7 @@ export default class TplUserProfile extends Tpl {
                     // The hidden tasks page still holds the deleted cards; drop it so
                     // the next visit builds it afresh.
                     document.querySelector('.tpl-tasks')?.remove();
+                    document.dispatchEvent(new CustomEvent('tasks-deleted'));
                     notifySuccess(
                         t('user.profile.settings.deletedTitle'),
                         t('user.profile.settings.deletedMessage', { count })

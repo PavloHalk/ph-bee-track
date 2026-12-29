@@ -1,7 +1,7 @@
 import Task from './models/Task.js';
 import Track from './models/Track.js';
 import {osNotify, playSound} from './pyapi.js';
-import {notifySuccess, paintTaskClocks, secondsToParts, toSqlDateTime} from "./utils.js";
+import {fromSqlDateTime, notifySuccess, paintTaskClocks, secondsToParts, toSqlDateTime} from "./utils.js";
 import { t } from './i18n.js';
 
 export default class Timer {
@@ -9,6 +9,9 @@ export default class Timer {
     #interval = null;
     #alarmInterval = null;
     #lastStartDate = null;
+    // Whole seconds of the current session. Both the task's counters and the track's end
+    // are derived from it, so they can never drift apart.
+    #sessionSeconds = 0;
     #elapsedOnLastStart = 0;
     #elapsedTotalOnLastStart = 0;
     #taskNotified = false;
@@ -31,6 +34,7 @@ export default class Timer {
         if (this.#interval || !this.#task) return;
 
         this.#lastStartDate = new Date();
+        this.#sessionSeconds = 0;
         this.#elapsedOnLastStart = this.#task.timeElapsed;
         this.#elapsedTotalOnLastStart = this.#task.timeElapsedTotal;
         this.#interval = setInterval(this.#tick.bind(this), 1000);
@@ -69,6 +73,10 @@ export default class Timer {
         // not affect the final writes or the refresh dispatched once they land.
         const task = this.#task;
 
+        // Count the time since the last tick too, and show it.
+        this.#updateElapsed();
+        this.#renderClocks();
+
         const taskSaved = task.save();
         const trackSaved = this.#saveTrack();
 
@@ -101,6 +109,16 @@ export default class Timer {
     // tracked time is only allowed while that is not the case.
     isRunningTask(taskId) {
         return !!this.#interval && String(this.#task?.id) === String(taskId);
+    }
+
+    // The record being tracked right now, shaped like a DB row and ending at the last
+    // counted second; null while nothing is running or, if a task is given, while that
+    // task is not. The id is empty until the initial INSERT lands.
+    getRunningRecord(taskId = null) {
+        if (!this.#interval || !this.#track) return null;
+        if (taskId !== null && !this.isRunningTask(taskId)) return null;
+
+        return { id: this.#track.id, started_at: this.#track.startedAt, stopped_at: this.#trackEnd() };
     }
 
     // Adopt an externally updated copy of the task shown in the header (its tracked
@@ -166,10 +184,22 @@ export default class Timer {
         }
     }
 
+    // Bring the session length and the task's counters up to the current moment.
+    #updateElapsed() {
+        this.#sessionSeconds = Math.floor(((new Date()) - this.#lastStartDate) / 1000);
+        this.#task.timeElapsed = this.#elapsedOnLastStart + this.#sessionSeconds;
+        this.#task.timeElapsedTotal = this.#elapsedTotalOnLastStart + this.#sessionSeconds;
+    }
+
+    // End of the current track: its start plus the counted seconds, not the wall clock,
+    // whose separate rounding could make the track a second longer than the counters.
+    #trackEnd() {
+        const start = fromSqlDateTime(this.#track.startedAt);
+        return toSqlDateTime(new Date(start.getTime() + this.#sessionSeconds * 1000));
+    }
+
     #tick() {
-        const diff = Math.floor(((new Date()) - this.#lastStartDate) / 1000);
-        this.#task.timeElapsed = this.#elapsedOnLastStart + diff;
-        this.#task.timeElapsedTotal = this.#elapsedTotalOnLastStart + diff;
+        this.#updateElapsed();
 
         if (this.#task.timeElapsed % 5 === 0) {
             this.#task.save();
@@ -194,9 +224,11 @@ export default class Timer {
         }
 
         this.#renderClocks();
+        // For views with time-derived fields of their own, so they change in step.
+        document.dispatchEvent(new CustomEvent('timer-tick'));
     }
 
-    // Persist the current track with a fresh stopped_at. Writes are chained so the
+    // Persist the current track up to the last counted second. Writes are chained so the
     // initial INSERT always settles before any UPDATE — otherwise a save fired while
     // the insert is still in flight would see an empty id and add a second row.
     // The track is captured locally because stop() clears #track right after calling this.
@@ -204,8 +236,9 @@ export default class Timer {
         const track = this.#track;
         if (!track) return Promise.resolve();
 
+        const stoppedAt = this.#trackEnd();
         this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => {
-            track.stoppedAt = toSqlDateTime();
+            track.stoppedAt = stoppedAt;
             return track.save();
         });
 

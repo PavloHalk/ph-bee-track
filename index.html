@@ -13,7 +13,7 @@
 <body class="d-flex flex-column vh-100">
 <header class="bg-body-tertiary text-body-emphasis py-2 shadow flex-shrink-0">
     <div class="row m-0">
-        <div class="col col-9 d-flex align-items-center">
+        <div class="col d-flex align-items-center header-main">
             <h1 class="m-0 flex-shrink-0"><img class="logo" src="./img/logo.png" alt="BeeTrack logo" /> BeeTrack</h1>
             <div class="header-timer d-none ms-3">
                 <span class="header-timer-color"></span>
@@ -27,7 +27,14 @@
                 </div>
             </div>
         </div>
-        <div class="col col-3 d-flex justify-content-end">
+        <div class="col-auto d-flex justify-content-end align-items-center">
+            <!-- Time spent on all tasks but the archived ones, see js/headerTotals.js. -->
+            <div class="header-totals d-none" title="Витрачено на всі задачі, крім архівованих, з урахуванням скидань таймера" data-i18n-title="header.totalsHint">
+                <span class="header-total-label" data-i18n="header.today">Сьогодні</span>
+                <span class="header-total-today">0:00:00</span>
+                <span class="header-total-label" data-i18n="header.week">Тиждень</span>
+                <span class="header-total-week">0:00:00</span>
+            </div>
             <div class="profile" hidden>
                 <p class="text-center m-0"><img src="./img/profile.png" alt="Profile image" /></p>
                 <p class="username text-center m-0">Немає профілю</p>
