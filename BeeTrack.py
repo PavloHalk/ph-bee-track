@@ -3,6 +3,7 @@ import sqlite3
 import os
 import sys
 import json
+from wsgiref.simple_server import WSGIServer
 from plyer import notification
 from playsound import playsound
 
@@ -141,5 +142,12 @@ window = webview.create_window(
     maximized=True,
     js_api=api
 )
+
+# pywebview serves the UI through a WSGIServer, whose queue of not yet accepted
+# connections holds only 5 by default. At a cold start the webview opens more than that
+# at once to fetch the JS modules; if accept() lags for a moment, Windows refuses the
+# extra ones, and a single missing module keeps the whole of app.js from running: the
+# window then shows just the static header. Must be set before the server is started.
+WSGIServer.request_queue_size = 128
 
 webview.start(http_server=True, debug=is_test_mode, user_agent='pywebview-client')

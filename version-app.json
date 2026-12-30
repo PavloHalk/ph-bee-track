@@ -2,7 +2,7 @@
   "releases": [
     {
       "version": "1.4.0",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "changes": [
         "Added a \"Time spent today\" tile to the full-page timer: time tracked since midnight, including timer resets.",
         "Added \"Spent today\" and \"Spent this week\" to the tables of the general statistics and of the task report; a week starts on Monday.",
@@ -11,7 +11,8 @@
         "Added an \"Edit tracked time\" button to the full-page timer; saving or cancelling returns to the screen the editor was opened from.",
         "Clicking the task name in the header now opens the task's full-page timer; if that page is already open, it opens the task's statistics.",
         "Fixed a mismatch of up to a second per session between a task's time counters and its time records.",
-        "Fixed the tracked time editor refusing to save because of an empty (0 seconds) record; stopping the timer within the first second no longer leaves such a record."
+        "Fixed the tracked time editor refusing to save because of an empty (0 seconds) record; stopping the timer within the first second no longer leaves such a record.",
+        "Fixed the app occasionally starting with only the header and a blank page below it, without the theme or the tasks."
       ]
     },
     {
