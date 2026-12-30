@@ -27,6 +27,15 @@ def get_user_data_path(filename):
     return os.path.join(data_dir, filename)
 
 
+def shorten(text, limit):
+    """Cuts the text to the given number of UTF-16 units (the way Windows counts characters:
+    an emoji takes two), putting an ellipsis at the end of a cut one."""
+    encoded = text.encode('utf-16-le')
+    if len(encoded) <= limit * 2:
+        return text
+    return encoded[:(limit - 1) * 2].decode('utf-16-le', errors='ignore') + '…'
+
+
 class API:
     def __init__(self):
         self.db_path = get_user_data_path("beetrack_test.db" if is_test_mode else "beetrack.db")
@@ -119,9 +128,11 @@ class API:
             return "{}"
         
     def notify(self, title, message):
+        # Windows has room for 64 and 256 characters here, the closing zero included. With
+        # a longer text plyer fails and no notification appears at all.
         notification.notify(
-            title = title,
-            message = message,
+            title = shorten(title, 63),
+            message = shorten(message, 255),
             app_name = 'BeeTrack',
             app_icon = get_resource_path('favicon.ico'),
             timeout = 15

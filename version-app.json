@@ -14,6 +14,7 @@
         "Fixed the tracked time editor refusing to save because of an empty (0 seconds) record; stopping the timer within the first second no longer leaves such a record.",
         "Fixed the app occasionally starting with only the header and a blank page below it, without the theme or the tasks.",
         "Fixed the timer slowing down to one tick a minute in a minimized window, which delayed the goal notification and could lose several minutes of tracked time.",
+        "Fixed the goal notification not appearing at all for tasks with a name longer than 53 characters.",
         "Fixed resetting a running task: a few seconds of its total time could be lost, or the reset could have no effect.",
         "Fixed the time record of a session no longer being saved after a single failed write to the database.",
         "Fixed changes to a task being lost if the task was started from the header while its edit form was open.",
