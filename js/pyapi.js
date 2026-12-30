@@ -41,8 +41,15 @@ export async function saveConfig(config) {
 
 export async function loadConfig() {
     const config = await pywebview.api.load_config();
-    
-    return JSON.parse(config);
+
+    try {
+        return JSON.parse(config);
+    } catch {
+        // A damaged file (e.g. the power went out while it was being written) costs only
+        // the settings; without this the app would never start again.
+        console.warn('config.json is damaged, starting with the default settings.');
+        return {};
+    }
 }
 
 export async function loadVersion() {

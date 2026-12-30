@@ -75,37 +75,37 @@ export default class Track extends Model {
     }
 
     // Makes the task's stored records match `intervals` exactly — a list of
-    // { startedAt, stoppedAt } SQL strings, already sorted and free of overlaps.
-    // The existing rows are reused (updated in place) instead of being wiped and
-    // re-inserted, so ids survive wherever possible and untouched rows cost no query;
-    // surplus rows are deleted, missing ones inserted.
+    // { startedAt, stoppedAt } SQL strings, free of overlaps. Rows that already hold one
+    // of the intervals are left alone, so only the actual changes cost a query; the
+    // other rows are reused for the new intervals, and what remains of them is deleted.
     static async replaceForTask(userId, taskId, intervals) {
-        const existing = await this.getRecordsForTask(taskId);
+        const key = (startedAt, stoppedAt) => `${startedAt}|${stoppedAt}`;
+        const missing = new Map(intervals.map((item) => [key(item.startedAt, item.stoppedAt), item]));
 
-        for (let i = 0; i < intervals.length; i++) {
-            const { startedAt, stoppedAt } = intervals[i];
+        const spareIds = [];
+        for (const row of await this.getRecordsForTask(taskId)) {
+            const isKept = missing.delete(key(row.started_at, row.stopped_at));
+            if (!isKept) spareIds.push(row.id);
+        }
 
-            if (i >= existing.length) {
+        for (const { startedAt, stoppedAt } of missing.values()) {
+            if (spareIds.length) {
+                await executeSql(
+                    `UPDATE tracks SET started_at=?, stopped_at=? WHERE id=?`,
+                    [startedAt, stoppedAt, spareIds.shift()]
+                );
+            } else {
                 await executeSql(
                     `INSERT INTO tracks (user_id, task_id, started_at, stopped_at) VALUES(?, ?, ?, ?)`,
                     [userId, taskId, startedAt, stoppedAt]
                 );
-                continue;
             }
-
-            if (existing[i].started_at === startedAt && existing[i].stopped_at === stoppedAt) continue;
-
-            await executeSql(
-                `UPDATE tracks SET started_at=?, stopped_at=? WHERE id=?`,
-                [startedAt, stoppedAt, existing[i].id]
-            );
         }
 
-        const surplus = existing.slice(intervals.length).map((row) => row.id);
-        if (surplus.length) {
+        if (spareIds.length) {
             await executeSql(
-                `DELETE FROM tracks WHERE id IN (${surplus.map(() => '?').join(', ')})`,
-                surplus
+                `DELETE FROM tracks WHERE id IN (${spareIds.map(() => '?').join(', ')})`,
+                spareIds
             );
         }
     }

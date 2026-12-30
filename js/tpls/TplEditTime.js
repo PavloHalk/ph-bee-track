@@ -336,13 +336,17 @@ export default class TplEditTime extends Tpl {
     // The timer can be started from the header while this screen is open. A running
     // task must not be edited, so the editor closes and the changes are dropped.
     #listenTimerStarted() {
-        document.addEventListener('timer-started', () => {
-            if (!this.getElement()?.isConnected) return;
+        const onTimerStarted = () => {
+            if (!this.getElement()?.isConnected) {
+                document.removeEventListener('timer-started', onTimerStarted);
+                return;
+            }
             if (!this.#timer?.isRunningTask(this.#task.id)) return;
 
             notifyCritical(t('tasks.notifications.trackingTitle'), t('timeEdit.notifications.running'));
             this.#close();
-        });
+        };
+        document.addEventListener('timer-started', onTimerStarted);
     }
 
     async #save() {

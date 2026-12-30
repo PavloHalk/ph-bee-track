@@ -43,6 +43,8 @@ export default class TplTimerView extends Tpl {
     #todayRecords = null;
     #timer = null;
     #view = null;
+    // Aborted once the page is gone, to let go of everything that outlives it.
+    #cleanup = new AbortController();
 
     static get htmlPath() {
         return 'timer-view';
@@ -107,19 +109,13 @@ export default class TplTimerView extends Tpl {
 
     // The screen area keeps its size whatever the page holds (it scrolls instead), so
     // observing it reacts to window resizes only and cannot loop on the font change.
-    // The page is dropped without a hook, hence the disconnect once it is gone.
     #observeWindowSize() {
         const main = this.getElement().parentElement;
         if (!main) return;
 
-        const observer = new ResizeObserver(() => {
-            if (!this.getElement()?.isConnected) {
-                observer.disconnect();
-                return;
-            }
-            this.#fitClock();
-        });
+        const observer = new ResizeObserver(() => this.#fitClock());
         observer.observe(main);
+        this.#cleanup.signal.addEventListener('abort', () => observer.disconnect());
     }
 
     #isRunning() {
@@ -144,12 +140,7 @@ export default class TplTimerView extends Tpl {
 
         view.querySelector('.notify-toggle').checked = !!task.playSound;
 
-        // From here on the Timer keeps these in step; this only sets the initial state.
-        const running = this.#isRunning();
-        view.querySelector('.btn-start').classList.toggle('disabled', running);
-        view.querySelector('.btn-stop').classList.toggle('disabled', !running);
-        view.classList.toggle('active', running);
-        view.querySelector('.btn-stop-alarm').classList.toggle('d-none', !(running && this.#timer.isAlarmActive()));
+        this.#timer.syncView(view);
     }
 
     // Switches "notify when the goal is reached" right here. The switch shows the saved
@@ -239,21 +230,21 @@ export default class TplTimerView extends Tpl {
     // ticks, so the interval takes over — a page left open must drop to zero at
     // midnight. The page is dropped without a hook, hence the cleanup once it is gone.
     #trackToday() {
-        const cleanup = new AbortController();
+        const { signal } = this.#cleanup;
         const whileOpen = (callback) => () => {
             if (this.getElement()?.isConnected) {
                 callback();
                 return;
             }
-            cleanup.abort();
+            this.#cleanup.abort();
             clearInterval(interval);
         };
 
         const interval = setInterval(whileOpen(() => {
             if (!this.#timer.isRunning()) this.#paintToday();
         }), 1000);
-        document.addEventListener('timer-tick', whileOpen(() => this.#paintToday()), { signal: cleanup.signal });
-        document.addEventListener('timer-stopped', whileOpen(() => this.#loadToday()), { signal: cleanup.signal });
+        document.addEventListener('timer-tick', whileOpen(() => this.#paintToday()), { signal });
+        document.addEventListener('timer-stopped', whileOpen(() => this.#loadToday()), { signal });
 
         this.#loadToday();
     }
@@ -308,13 +299,7 @@ export default class TplTimerView extends Tpl {
             showConfirm(t('tasks.confirmReset.title'), t('tasks.confirmReset.text'), async () => {
                 // The final counters of a running task are written asynchronously on
                 // stop; wait for them, otherwise they could land after the reset.
-                if (this.#isRunning()) {
-                    const stopped = new Promise((resolve) => {
-                        document.addEventListener('timer-stopped', resolve, { once: true });
-                    });
-                    this.#timer.stop();
-                    await stopped;
-                }
+                if (this.#isRunning()) await this.#timer.stop();
 
                 const task = await Task.getById(this.#task.id);
                 task.timeElapsed = 0;

@@ -93,9 +93,10 @@ export default class TplStatTaskTotal extends Tpl {
     }
 
     #renderTable(data) {
-        const tableEl = document.getElementById('stat-task-total');
-        const rowTemplateEl = document.getElementById('stat-task-total-template')
-            .querySelector('tr.template');
+        // Looked up inside the view, not in the document: the page can be closed while its
+        // data is still loading.
+        const tableEl = this.getElement().querySelector('#stat-task-total');
+        const rowTemplateEl = this.getElement().querySelector('#stat-task-total-template tr.template');
         tableEl.tBodies[0].replaceChildren();
 
         for (const row of data.body) {

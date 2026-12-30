@@ -27,18 +27,18 @@ export default class TplStatWeekCalendar extends Tpl {
 
         this.getElement().querySelector('.cal-prev').addEventListener('click', () => {
             this.#currentMonday.setDate(this.#currentMonday.getDate() - 7);
-            this.#buildGrid();
+            this.#render();
         });
         this.getElement().querySelector('.cal-next').addEventListener('click', () => {
             this.#currentMonday.setDate(this.#currentMonday.getDate() + 7);
-            this.#buildGrid();
+            this.#render();
         });
         this.getElement().querySelector('.cal-today').addEventListener('click', () => {
             this.#currentMonday = startOfWeek();
-            this.#buildGrid();
+            this.#render();
         });
 
-        this.#buildGrid();
+        this.#render();
     }
 
     // Toggling archived: the cache becomes invalid, so clear it
@@ -46,30 +46,54 @@ export default class TplStatWeekCalendar extends Tpl {
     async setIncludeArchived(value) {
         this.#includeArchived = value;
         this.#cache.clear();
-        this.#buildGrid();
+        await this.#render();
     }
 
     // Drop the cache so the visible week is re-fetched with fresh data.
-    refresh() {
+    async refresh() {
         this.#cache.clear();
-        this.#buildGrid();
+        await this.#render();
     }
 
     onLanguageChanged() {
-        this.#buildGrid();
+        this.#render();
     }
 
-    #buildGrid() {
+    // The data is loaded before anything is redrawn, so an automatic refresh swaps the
+    // week in one go instead of blinking with an empty grid.
+    async #render() {
+        const weekDates = this.#getWeekDates(this.#currentMonday);
+        const records = await this.#loadRecords(weekDates[0]);
+
+        // While waiting for the request, the user could have flipped further.
+        if (this.#weekKey(this.#currentMonday) !== this.#weekKey(weekDates[0])) return;
+
+        this.#buildGrid(weekDates);
+        this.#renderTotals(records, weekDates);
+        this.#renderTasks(records, weekDates);
+    }
+
+    // Fetches tracks only for the displayed week. Already-loaded weeks
+    // are cached, so returning to a viewed week makes no request.
+    async #loadRecords(monday) {
+        const key = this.#weekKey(monday);
+        if (!this.#cache.has(key)) {
+            this.#cache.set(key, await Track.getWeekRecords(this.#userId, monday, this.#includeArchived));
+        }
+        return this.#cache.get(key);
+    }
+
+    #buildGrid(weekDates) {
         const dayNames = t('stats.week.days');
         const monthNames = t('stats.week.months');
 
         const grid = this.getElement().querySelector('.cal-grid');
         grid.innerHTML = '<div class="corner-cell"></div>';
 
-        const weekDates = this.#getWeekDates(this.#currentMonday);
+        const monday = weekDates[0];
         const sunday = weekDates[6];
 
-        const startLabel = `${this.#currentMonday.getDate()} ${monthNames[this.#currentMonday.getMonth()]}`;
+        const startLabel = `${monday.getDate()} ${monthNames[monday.getMonth()]}`;
         const endLabel = `${sunday.getDate()} ${monthNames[sunday.getMonth()]} ${sunday.getFullYear()}`;
         this.getElement().querySelector('.cal-week-label').textContent = `${startLabel} – ${endLabel}`;
 
@@ -125,29 +149,10 @@ export default class TplStatWeekCalendar extends Tpl {
             footer.appendChild(this.#makeDayTotal(i));
             grid.appendChild(footer);
         });
-
-        this.#renderTasks(weekDates);
     }
 
-    // Fetches tracks only for the displayed week. Already-loaded weeks
-    // are cached, so returning to a viewed week makes no request.
-    async #renderTasks(weekDates) {
-        const monday = weekDates[0];
-        const key = this.#weekKey(monday);
-
-        let records = this.#cache.get(key);
-        if (!records) {
-            records = await Track.getWeekRecords(this.#userId, monday, this.#includeArchived);
-            this.#cache.set(key, records);
-        }
-
-        // While waiting for the request, the user could have flipped further —
-        // then the grid is already different and there is no need to draw.
-        if (this.#weekKey(this.#currentMonday) !== key) return;
-
-        this.#renderTotals(records, weekDates);
-
-        const weekStart = monday.getTime();
+    #renderTasks(records, weekDates) {
+        const weekStart = weekDates[0].getTime();
         // Next local midnight after Sunday — DST-safe (a week is not always 7×24h).
         const weekEndDate = new Date(weekDates[6]);
         weekEndDate.setDate(weekEndDate.getDate() + 1);
@@ -177,8 +182,10 @@ export default class TplStatWeekCalendar extends Tpl {
                 const segTo = Math.min(to, dayEnd);
                 if (isPoint ? (from < dayStart || from >= dayEnd) : segFrom >= segTo) continue;
 
-                const fromMin = (segFrom - dayStart) / 60000;
-                const toMin = (segTo - dayStart) / 60000;
+                // Rounded before splitting into hours and minutes, or 10:59:40 would
+                // turn into 10:60.
+                const fromMin = Math.round((segFrom - dayStart) / 60000);
+                const toMin = Math.round((segTo - dayStart) / 60000);
 
                 this.#addTask({
                     taskId: rec.task_id,
@@ -186,9 +193,9 @@ export default class TplStatWeekCalendar extends Tpl {
                     color: rec.task_color || '#6c757d',
                     dayIndex: i,
                     startHour: Math.floor(fromMin / 60),
-                    startMin: Math.round(fromMin % 60),
+                    startMin: fromMin % 60,
                     endHour: Math.floor(toMin / 60),
-                    endMin: Math.round(toMin % 60),
+                    endMin: toMin % 60,
                 });
             }
         }
@@ -249,9 +256,11 @@ export default class TplStatWeekCalendar extends Tpl {
         // Same as on the card (name + time + duration) — so it is visible on short
         // tracks, where the text does not fit inside the block.
         block.title = `${task.name}\n${timeStr}\n${durationStr}`;
-        block.innerHTML = `<div class="task-name">${task.name}</div>`
+        block.innerHTML = '<div class="task-name"></div>'
             + (height > 28 ? `<div class="task-time">${timeStr}</div>` : '')
             + (height > 44 ? `<div class="task-time">${durationStr}</div>` : '');
+        // Set as text, not HTML: the name is typed in by the bee.
+        block.querySelector('.task-name').textContent = task.name;
         // A click anywhere on the card opens that task's report.
         if (task.taskId != null) {
             block.style.cursor = 'pointer';

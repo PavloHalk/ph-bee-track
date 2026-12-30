@@ -73,10 +73,14 @@ const checkUsers = await executeSql("SELECT COUNT(*) AS users_count FROM users")
 if (!checkUsers[0].users_count) {
     await showCreateUser(false);
 } else {
-    if (!config.last_logged_user_id) {
+    // The bee may be missing from the database, e.g. if the file was replaced.
+    const user = config.last_logged_user_id
+        ? await User.getById(config.last_logged_user_id).catch(() => null)
+        : null;
+
+    if (!user) {
         await showSelectUser();
     } else {
-        const user = await User.getById(config.last_logged_user_id);
         const profile = document.querySelector('header .profile');
         
         profile.querySelector('.username').innerText = user.username;

@@ -66,6 +66,7 @@ export default class TplTasks extends Tpl {
             form.elements['id'].value = '0';
             form.elements['name'].value = '';
             form.elements['description'].value = '';
+            form.elements['play-sound'].checked = true;
             form.elements['time-aim-h'].value = 40;
             form.elements['time-aim-m'].value = 0;
 
@@ -126,6 +127,16 @@ export default class TplTasks extends Tpl {
     #listenBtnCreateTaskSubmit(userId) {
         this.#tplEditTask.querySelector('.btn-create-task-submit').addEventListener('click', async () => {
             const form = this.#tplEditTask.querySelector('form');
+
+            // The task could have been started from the header while the form is open. The
+            // Timer would then write its own copy of the task back over these changes.
+            if (this.#timer.isRunningTask(form.elements['id'].value)) {
+                notifyCritical(
+                    t('tasks.notifications.trackingTitle'),
+                    t('tasks.notifications.trackingEdit')
+                );
+                return;
+            }
             
             const name = validateRequiredLine(form.elements['name'], MAX_NAME_LENGTH, {
                 empty: t('tasks.form.errors.noName'),
@@ -253,10 +264,12 @@ export default class TplTasks extends Tpl {
             if (!event.target.closest('.btn-reset')) return;
             
             showConfirm(t('tasks.confirmReset.title'), t('tasks.confirmReset.text'), async () => {
-                const click = new Event('click', { bubbles: true, cancelable: true });
-                event.target.closest('.task').querySelector('.btn-stop').dispatchEvent(click);
+                const taskId = event.target.closest('.task').dataset.taskId;
+                // The final counters of a running task are written asynchronously on
+                // stop; wait for them, otherwise they could land after the reset.
+                if (this.#timer.isRunningTask(taskId)) await this.#timer.stop();
 
-                const task = await Task.getById(event.target.closest('.task').dataset.taskId);
+                const task = await Task.getById(taskId);
                 task.timeElapsed = 0;
                 await task.save();
 
@@ -450,6 +463,8 @@ export default class TplTasks extends Tpl {
             taskEl.querySelector('.task-description').innerText = task.description;
 
             this.#renderTaskClocks(taskEl, Number(task.time_aim), Number(task.time_elapsed));
+
+            this.#timer.syncView(taskEl);
 
             this.#tplTasks.prepend(taskEl);
         }

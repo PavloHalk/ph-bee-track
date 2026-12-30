@@ -33,20 +33,22 @@ export default class TplStatHeatMap extends Tpl {
         this.#userId = userId;
         this.#includeArchived = includeArchived;
 
-        setTimeout(async () => {
-            await this.#render();
+        this.#find('#bp').addEventListener('click', () => this.#changeYear(-1));
+        this.#find('#bn').addEventListener('click', () => this.#changeYear(1));
 
-            document.getElementById('bp').addEventListener('click', async () => {
-                this.#year--;
-                await this.#render();
-                this.#onYearChanged?.(this.#year);
-            });
-            document.getElementById('bn').addEventListener('click', async () => {
-                this.#year++;
-                await this.#render();
-                this.#onYearChanged?.(this.#year);
-            });
-        });
+        await this.#render();
+    }
+
+    // Looked up inside the view, not in the document: the page can be closed while its
+    // data is still loading.
+    #find(selector) {
+        return this.getElement().querySelector(selector);
+    }
+
+    async #changeYear(step) {
+        this.#year += step;
+        await this.#render();
+        this.#onYearChanged?.(this.#year);
     }
 
     async setIncludeArchived(value) {
@@ -69,65 +71,64 @@ export default class TplStatHeatMap extends Tpl {
         this.#render();
     }
 
+    // The data is loaded before anything is redrawn, so an automatic refresh swaps the
+    // map in one go instead of blinking with an empty one.
     async #render() {
+        const year = this.#year;
+        const includeArchived = this.#includeArchived;
+        const records = await Track.getYearRecords(this.#userId, year, includeArchived);
+
+        // While the request was running, the user could have flipped the year or toggled
+        // the filter — in that case this result is already stale.
+        if (year !== this.#year || includeArchived !== this.#includeArchived) return;
+
+        const secondsPerDay = secondsPerDayOfYear(records, year);
+        const max = Math.max(...Object.values(secondsPerDay));
         const months = t('stats.heatmap.months');
-        const days = t('stats.heatmap.days');
 
-        document.getElementById('yd').textContent = this.#year.toString();
-        const weeks = this.#buildCal();
-        const wr = document.getElementById('wr');
-        const ml = document.getElementById('ml');
-        wr.innerHTML = '';
-        ml.innerHTML = '';
-
+        const labels = [];
+        const columns = [];
         let lastMonth = -1;
-        weeks.forEach((week, wi) => {
-            for (let di = 0; di < 7; di++) {
-                const d = week[di];
-                if (d.getFullYear() === this.#year && d.getMonth() !== lastMonth) {
-                    lastMonth = d.getMonth();
-                    const lbl = document.createElement('div');
-                    lbl.className = 'mlabel';
-                    lbl.style.left = (wi * TplStatHeatMap.STEP) + 'px';
-                    lbl.textContent = months[lastMonth];
-                    ml.appendChild(lbl);
-                    break;
-                }
+
+        this.#buildCal().forEach((week, weekIndex) => {
+            const newMonthDay = week.find((d) => d.getFullYear() === year && d.getMonth() !== lastMonth);
+            if (newMonthDay) {
+                lastMonth = newMonthDay.getMonth();
+                const label = document.createElement('div');
+                label.className = 'mlabel';
+                label.style.left = (weekIndex * TplStatHeatMap.STEP) + 'px';
+                label.textContent = months[lastMonth];
+                labels.push(label);
             }
-            const col = document.createElement('div');
-            col.className = 'wcol';
-            week.forEach(d => {
-                const cell = document.createElement('div');
-                if (d.getFullYear() !== this.#year) {
-                    cell.className = 'day empty';
-                } else {
-                    cell.className = 'day';
-                    cell.dataset.dateStr = `${days[(d.getDay() + 6) % 7]}, ${d.getDate()} ${months[d.getMonth()]} ${this.#year}`;
-                    cell.dataset.date = `${this.#year}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-                }
-                col.appendChild(cell);
-            });
-            wr.appendChild(col);
+
+            const column = document.createElement('div');
+            column.className = 'wcol';
+            column.append(...week.map((d) => this.#makeDay(d, secondsPerDay, max)));
+            columns.push(column);
         });
 
-        const records = await Track.getYearRecords(this.#userId, this.#year, this.#includeArchived);
-        const secondsPerDay = secondsPerDayOfYear(records, this.#year);
-        
-        const max = Object.values(secondsPerDay).reduce((a, b) => Math.max(a, b), 0);
-        
-        for (const date in secondsPerDay) {
-            const cell = document.querySelector(`[data-date="${date}"]`);
-            cell.title = cell.dataset.dateStr;
-            
-            if (secondsPerDay[date] > 0) {
-                const timeStr = secondsToClock(secondsPerDay[date]);
+        this.#find('#yd').textContent = String(year);
+        this.#find('#ml').replaceChildren(...labels);
+        this.#find('#wr').replaceChildren(...columns);
+    }
 
-                cell.style.backgroundColor = this.#getHeatColor(secondsPerDay[date], max);
-                cell.title += ' - ' + timeStr;
-            } else {
-                cell.title += ' - 0:00:00';
-            }
+    // One cell of the map; days of the neighbouring years only keep the grid even.
+    #makeDay(d, secondsPerDay, max) {
+        const cell = document.createElement('div');
+        if (d.getFullYear() !== this.#year) {
+            cell.className = 'day empty';
+            return cell;
         }
+
+        const pad = (n) => String(n).padStart(2, '0');
+        const seconds = secondsPerDay[`${this.#year}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`];
+        const dayName = t('stats.heatmap.days')[(d.getDay() + 6) % 7];
+        const monthName = t('stats.heatmap.months')[d.getMonth()];
+
+        cell.className = 'day';
+        cell.title = `${dayName}, ${d.getDate()} ${monthName} ${this.#year} - ${secondsToClock(seconds)}`;
+        if (seconds > 0) cell.style.backgroundColor = this.#getHeatColor(seconds, max);
+        return cell;
     }
 
     #buildCal() {

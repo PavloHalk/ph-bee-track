@@ -116,14 +116,14 @@ export default class TplUserProfile extends Tpl {
         themeSelect.addEventListener('change', async () => {
             await setTheme(themeSelect.value);
         });
+    }
 
-        // The listeners outlive this view, so they do nothing once it is gone.
-        document.addEventListener('language-changed', () => {
-            if (this.getElement()?.isConnected) langSelect.value = getLanguage();
-        });
-        document.addEventListener('theme-changed', () => {
-            if (this.getElement()?.isConnected) themeSelect.value = getTheme();
-        });
+    onLanguageChanged() {
+        this.getElement().querySelector('[name="lang"]').value = getLanguage();
+    }
+
+    onThemeChanged() {
+        this.getElement().querySelector('[name="theme"]').value = getTheme();
     }
 
     // "Delete archived tasks" / "Delete all tasks": both ask for confirmation first,

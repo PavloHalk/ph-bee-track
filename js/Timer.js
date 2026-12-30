@@ -4,6 +4,9 @@ import {osNotify, playSound} from './pyapi.js';
 import {fromSqlDateTime, notifySuccess, paintTaskClocks, secondsToParts, toSqlDateTime} from "./utils.js";
 import { t } from './i18n.js';
 
+// How often the running task and its record are written to the DB.
+const SAVE_EVERY_SECONDS = 5;
+
 export default class Timer {
     #task = null;
     #interval = null;
@@ -12,6 +15,7 @@ export default class Timer {
     // Whole seconds of the current session. Both the task's counters and the track's end
     // are derived from it, so they can never drift apart.
     #sessionSeconds = 0;
+    #savedSeconds = 0;
     #elapsedOnLastStart = 0;
     #elapsedTotalOnLastStart = 0;
     #taskNotified = false;
@@ -35,6 +39,7 @@ export default class Timer {
 
         this.#lastStartDate = new Date();
         this.#sessionSeconds = 0;
+        this.#savedSeconds = 0;
         this.#elapsedOnLastStart = this.#task.timeElapsed;
         this.#elapsedTotalOnLastStart = this.#task.timeElapsedTotal;
         this.#interval = setInterval(this.#tick.bind(this), 1000);
@@ -156,6 +161,14 @@ export default class Timer {
         return saved;
     }
 
+    // Bring a view of a task that has just been built (its card, its full-page timer) to
+    // the current state; from then on the Timer finds it by its id and keeps it in step.
+    syncView(view) {
+        const running = this.isRunningTask(view.dataset.taskId);
+        this.#setRunning(view, running);
+        view.querySelector('.btn-stop-alarm').classList.toggle('d-none', !(running && this.isAlarmActive()));
+    }
+
     // Remove the task from the header if it is the one shown there (e.g. archived).
     clearForTask(taskId) {
         if (this.#task && String(this.#task.id) === String(taskId)) this.clear();
@@ -202,7 +215,10 @@ export default class Timer {
     #tick() {
         this.#updateElapsed();
 
-        if (this.#task.timeElapsed % 5 === 0) {
+        // Counted from the last save rather than on every fifth second exactly: a late
+        // tick can skip a second, and the save must not be skipped along with it.
+        if (this.#sessionSeconds - this.#savedSeconds >= SAVE_EVERY_SECONDS) {
+            this.#savedSeconds = this.#sessionSeconds;
             this.#task.save();
             this.#saveTrack();
         }
@@ -229,29 +245,30 @@ export default class Timer {
         document.dispatchEvent(new CustomEvent('timer-tick'));
     }
 
-    // Persist the current track up to the last counted second. Writes are chained so the
-    // initial INSERT always settles before any UPDATE — otherwise a save fired while
-    // the insert is still in flight would see an empty id and add a second row.
+    // Persist the current track up to the last counted second.
     // The track is captured locally because stop() clears #track right after calling this.
     #saveTrack() {
         const track = this.#track;
         if (!track) return Promise.resolve();
 
         const stoppedAt = this.#trackEnd();
-        this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => {
+        return this.#queueTrackWrite(() => {
             track.stoppedAt = stoppedAt;
             return track.save();
         });
-
-        return this.#trackSaving;
     }
 
-    // Drops the current track. Chained like the saves, since the initial INSERT, which
-    // brings the id, may still be in flight.
     #deleteTrack() {
         const track = this.#track;
-        this.#trackSaving = Promise.resolve(this.#trackSaving).then(() => track.delete());
+        return this.#queueTrackWrite(() => track.delete());
+    }
 
+    // Writes of a track go one after another, so the initial INSERT, which brings the id,
+    // always settles before any UPDATE — otherwise a save fired while the insert is still
+    // in flight would add a second row. A failed write is reported by its own promise and
+    // must not stop the queue: the next one stores everything counted so far anyway.
+    #queueTrackWrite(write) {
+        this.#trackSaving = Promise.resolve(this.#trackSaving).catch(() => {}).then(write);
         return this.#trackSaving;
     }
 
@@ -277,13 +294,15 @@ export default class Timer {
 
     // Toggle the Start/Stop buttons (and the active marker) in every view.
     #syncButtons(running) {
-        for (const view of this.#getViews()) {
-            view.querySelector('.btn-start')?.classList.toggle('disabled', running);
-            view.querySelector('.btn-stop')?.classList.toggle('disabled', !running);
-            // The active marker only exists on the task card and the full-page timer.
-            if (view.classList.contains('task') || view.classList.contains('timer-view')) {
-                view.classList.toggle('active', running);
-            }
+        for (const view of this.#getViews()) this.#setRunning(view, running);
+    }
+
+    #setRunning(view, running) {
+        view.querySelector('.btn-start')?.classList.toggle('disabled', running);
+        view.querySelector('.btn-stop')?.classList.toggle('disabled', !running);
+        // The active marker only exists on the task card and the full-page timer.
+        if (view.classList.contains('task') || view.classList.contains('timer-view')) {
+            view.classList.toggle('active', running);
         }
     }
 

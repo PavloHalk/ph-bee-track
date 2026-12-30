@@ -216,112 +216,38 @@ export function mergeTimeIntervals(intervals) {
     return { merged, mergedCount };
 }
 
+const NOTIFICATION_CLASSES = {
+    info: 'bg-dark-subtle',
+    success: 'bg-success text-light',
+    warning: 'bg-warning',
+    critical: 'bg-danger text-light',
+};
+
+// Shows a message in the top right corner; several of them are stacked one under another.
+// All the motion — fading, the bar counting down the time left, closing the gap a removed
+// message leaves — is done by CSS (.notification in app.css), so it costs no script.
 export function notify(title, message, level) {
-    if (!['info', 'success', 'warning', 'critical'].includes(level)) {
-        level = 'info';
-    }
-    
-    let lastNotificationBottom = 0;
-    const notifications = document.querySelectorAll('.notification');
-    
-    if (notifications.length) {
-        const lastNotification = notifications[notifications.length - 1];
-        lastNotificationBottom = lastNotification.getBoundingClientRect().bottom;
-    }
-    
+    if (!(level in NOTIFICATION_CLASSES)) level = 'info';
+
     const el = document.createElement('div');
-    el.className = 'pt-1 pb-2 px-2 notification notification-' + level;
-    el.style.position = 'fixed';
-    el.style.width = '350px';
-    // A minimum, not a fixed height: a long message grows the box instead of
-    // spilling out of its bottom edge.
-    el.style.minHeight = '80px';
-    el.style.borderRadius = '5px';
-    el.style.top = lastNotificationBottom + 30 + 'px';
-    el.style.right = '30px'
-    el.style.opacity = '0.0';
-    el.style.fontSize = '90%';
-    el.style.boxShadow = '0 0 10px black';
-    
-    if (level === 'info') {
-        el.classList.add('bg-dark-subtle');
-    }
-    if (level === 'success') {
-        el.classList.add('bg-success');
-        el.classList.add('text-light');
-    }
-    if (level === 'warning') {
-        el.classList.add('bg-warning');
-    }
-    if (level === 'critical') {
-        el.classList.add('bg-danger');
-        el.classList.add('text-light');
-    }
-    
-    const progress = document.createElement('div');
-    progress.style.position = 'absolute';
-    progress.style.left = '0';
-    progress.style.bottom = '0';
-    progress.style.height = '4px';
-    progress.style.width = '100%';
-    progress.style.backgroundColor = 'black';
-    progress.style.opacity = '0.2';
-    
-    el.innerHTML = `<p class="m-0"><strong>${title}</strong></p><p class=" m-0">${message}</p>`;
-    el.append(progress);
-    
-    document.body.append(el);
-    
-    let opacity = 0;
-    const showInterval = setInterval(() => {
-        if (opacity >= 90) {
-            clearInterval(showInterval);
-        } else {
-            el.style.opacity = '0.' + opacity.toString().padStart(2, '0');
-            opacity += 1;
-        }
-    }, 5);
-    
-    let progressWidth = 100.0;
-    const progressInterval = setInterval(() => {
-        if (progressWidth <= 0) {
-            clearInterval(progressInterval);
-            hide();
-        } else {
-            progressWidth -= 0.2;
-            progress.style.width = progressWidth + '%';
-        }
-    }, 10);
-    
-    const positionInterval = setInterval(() => {
-        if (!el.isConnected) {
-            clearInterval(positionInterval);
-        }
-        
-        const elRect = el.getBoundingClientRect();
-        const elPrev = el.previousElementSibling;
-        
-        let neededPosition = 30;
-        if (elPrev && elPrev.classList.contains('notification') && elPrev.isConnected) {
-            neededPosition = elPrev.getBoundingClientRect().bottom + 30;
-        }
-        
-        if (elRect.top > neededPosition) {
-            el.style.top = elRect.top - 2 + 'px';
-        }
-    }, 1);
-    
-    function hide() {
-        const hideInterval = setInterval(() => {
-            if (opacity <= 0) {
-                clearInterval(hideInterval);
-                el.remove();
-            } else {
-                el.style.opacity = '0.' + opacity.toString().padStart(2, '0');
-                opacity -= 1;
-            }
-        }, 5);
-    }
+    el.className = `notification notification-${level} ${NOTIFICATION_CLASSES[level]} pt-1 pb-2 px-2`;
+    el.innerHTML = '<p class="m-0"><strong class="notification-title"></strong></p>'
+        + '<p class="m-0 notification-message"></p>'
+        + '<div class="notification-progress"></div>';
+    // Set as text, not HTML: the message can contain a name typed in by the bee.
+    el.querySelector('.notification-title').textContent = title;
+    el.querySelector('.notification-message').textContent = message;
+
+    // The time is up: fade out, then slide the messages below into the freed place.
+    el.querySelector('.notification-progress').addEventListener('animationend', () => {
+        el.style.marginBottom = -el.offsetHeight + 'px';
+        el.classList.add('hiding');
+    });
+    el.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'margin-bottom') el.remove();
+    });
+
+    document.querySelector('.notifications').append(el);
 }
 
 // Opens the per-task statistics report for the given task. Dispatched as a

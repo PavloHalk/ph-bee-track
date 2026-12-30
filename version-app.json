@@ -12,7 +12,16 @@
         "Clicking the task name in the header now opens the task's full-page timer; if that page is already open, it opens the task's statistics.",
         "Fixed a mismatch of up to a second per session between a task's time counters and its time records.",
         "Fixed the tracked time editor refusing to save because of an empty (0 seconds) record; stopping the timer within the first second no longer leaves such a record.",
-        "Fixed the app occasionally starting with only the header and a blank page below it, without the theme or the tasks."
+        "Fixed the app occasionally starting with only the header and a blank page below it, without the theme or the tasks.",
+        "Fixed the timer slowing down to one tick a minute in a minimized window, which delayed the goal notification and could lose several minutes of tracked time.",
+        "Fixed resetting a running task: a few seconds of its total time could be lost, or the reset could have no effect.",
+        "Fixed the time record of a session no longer being saved after a single failed write to the database.",
+        "Fixed changes to a task being lost if the task was started from the header while its edit form was open.",
+        "Fixed the app not starting with a damaged settings file, or when the last used bee is missing from the database.",
+        "Fixed a running task looking stopped on its card after another task was created or edited.",
+        "Fixed task names containing HTML being treated as markup in notifications and in the weekly calendar.",
+        "Fixed smaller issues: an error when leaving the statistics while they load, times like \"10:60\" in the weekly calendar, an empty report of an archived task, and a new task inheriting the notification setting of the previously edited one.",
+        "Improved performance: notifications use far less CPU, the statistics no longer blink on refresh, editing tracked time saves only the changed records, and closed pages and alarm sounds no longer pile up in memory."
       ]
     },
     {

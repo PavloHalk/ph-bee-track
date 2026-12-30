@@ -4,6 +4,7 @@ import TplStatHeatMap from './TplStatHeatMap.js';
 import TplStatWeekdayDist from './TplStatWeekdayDist.js';
 import TplStatWeekCalendar from './TplStatWeekCalendar.js';
 import TplStatTaskReport from './TplStatTaskReport.js';
+import Task from '../models/Task.js';
 import { startOfDay } from '../utils.js';
 
 export default class TplStatContainer extends Tpl {
@@ -61,7 +62,12 @@ export default class TplStatContainer extends Tpl {
             await this.#taskReport?.setIncludeArchived(includeArchived);
         });
 
-        this.#taskTotal = await TplStatTaskTotal.create(userId);
+        // An archived task is listed in the report only while the archived ones are shown.
+        if (taskId) {
+            filterForm.elements['show-archived'].checked = (await Task.getById(taskId)).isArchived;
+        }
+
+        this.#taskTotal = await TplStatTaskTotal.create(userId, filterForm.elements['show-archived'].checked);
         this.getElement().append(this.#taskTotal.getElement());
 
         // Opened with a task id (from another screen): jump straight to the report.
@@ -70,12 +76,11 @@ export default class TplStatContainer extends Tpl {
         }
 
         // Keep the currently shown page current while a timer is running, and also when
-        // a new day begins: "today" and "this week" change then even with no timer. The
-        // interval stops itself once this container is detached from the DOM.
+        // a new day begins: "today" and "this week" change then even with no timer.
         let shownDay = startOfDay().getTime();
         this.#refreshInterval = setInterval(() => {
             if (!this.getElement().isConnected) {
-                clearInterval(this.#refreshInterval);
+                this.#stopWatching();
                 return;
             }
 
@@ -87,17 +92,20 @@ export default class TplStatContainer extends Tpl {
 
         // Starting a timer creates the track row and stopping it finalizes the data —
         // in both cases refresh the open page right away instead of waiting for the
-        // next auto-refresh tick. Self-removing once this container is gone.
+        // next auto-refresh tick.
         this.#onTimerChanged = () => {
-            if (!this.getElement().isConnected) {
-                document.removeEventListener('timer-started', this.#onTimerChanged);
-                document.removeEventListener('timer-stopped', this.#onTimerChanged);
-                return;
-            }
-            this.#refreshActiveTab();
+            if (this.getElement().isConnected) this.#refreshActiveTab();
         };
         document.addEventListener('timer-started', this.#onTimerChanged);
         document.addEventListener('timer-stopped', this.#onTimerChanged);
+    }
+
+    // Lets go of a closed page. It is dropped without a hook, so the interval above
+    // calls this once it finds the page gone.
+    #stopWatching() {
+        clearInterval(this.#refreshInterval);
+        document.removeEventListener('timer-started', this.#onTimerChanged);
+        document.removeEventListener('timer-stopped', this.#onTimerChanged);
     }
 
     #setActiveTab(suffix) {

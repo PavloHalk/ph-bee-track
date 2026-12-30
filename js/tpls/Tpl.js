@@ -1,36 +1,26 @@
 import { loadHtml } from '../pyapi.js';
 import { translateDom } from '../i18n.js';
 
+// Every view by its element. The document-level events below are passed only to the views
+// that are on the page right now; the map is weak, so a view whose element has been
+// removed from the page is garbage-collected with it.
+const views = new WeakMap();
+
+function notifyViews(hook) {
+    for (const el of document.querySelectorAll('.tpl')) views.get(el)?.[hook]();
+}
+document.addEventListener('language-changed', () => notifyViews('onLanguageChanged'));
+document.addEventListener('theme-changed', () => notifyViews('onThemeChanged'));
+
 export default class Tpl {
     #el = null;
-    #langListener = null;
-    #themeListener = null;
 
     constructor() {
         if (new.target === Tpl) throw new Error("Creating instances of Tpl class is restricted. Create children instead.");
 
         this.#el = document.createElement('div');
         this.#el.className = this.classAttr;
-
-        this.#langListener = () => {
-            if (!this.#el) {
-                document.removeEventListener('language-changed', this.#langListener);
-                return;
-            }
-            if (!this.#el.isConnected) return;
-            this.onLanguageChanged();
-        };
-        document.addEventListener('language-changed', this.#langListener);
-
-        this.#themeListener = () => {
-            if (!this.#el) {
-                document.removeEventListener('theme-changed', this.#themeListener);
-                return;
-            }
-            if (!this.#el.isConnected) return;
-            this.onThemeChanged();
-        };
-        document.addEventListener('theme-changed', this.#themeListener);
+        views.set(this.#el, this);
     }
 
     static async create() {
@@ -74,8 +64,6 @@ export default class Tpl {
     }
 
     delete() {
-        document.removeEventListener('language-changed', this.#langListener);
-        document.removeEventListener('theme-changed', this.#themeListener);
         this.#el.remove();
         this.#el = null;
     }

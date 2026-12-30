@@ -3,6 +3,7 @@ import sqlite3
 import os
 import sys
 import json
+import ctypes
 from wsgiref.simple_server import WSGIServer
 from plyer import notification
 from playsound import playsound
@@ -127,7 +128,13 @@ class API:
         )
 
     def play_sound(self):
-        playsound(get_resource_path('you-are-worked-to-hard.mp3'))
+        try:
+            playsound(get_resource_path('you-are-worked-to-hard.mp3'))
+        finally:
+            # On Windows playsound leaves the audio device open after every call, and the
+            # alarm repeats until it is switched off: for hours, if nobody is around.
+            if sys.platform == 'win32':
+                ctypes.windll.winmm.mciSendStringW('close all', None, 0, None)
 
 api = API()
 
@@ -149,5 +156,10 @@ window = webview.create_window(
 # extra ones, and a single missing module keeps the whole of app.js from running: the
 # window then shows just the static header. Must be set before the server is started.
 WSGIServer.request_queue_size = 128
+
+# A minimized window gets its JS timers slowed down to one tick a minute, which delays
+# the goal notification and the saving of the tracked time. The timer costs next to
+# nothing, so it is simply allowed to run at full speed.
+os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--disable-background-timer-throttling'
 
 webview.start(http_server=True, debug=is_test_mode, user_agent='pywebview-client')
